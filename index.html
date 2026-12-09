@@ -2171,6 +2171,13 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 .sheet{will-change:transform}
 
 </style>
+<style>
+/* services sheet snap heights */
+#sheet.peek{overflow:hidden!important;touch-action:none}
+#sheet.peek .pmtrack{touch-action:pan-x}
+#sheet.peek,#sheet.pexp{transition:transform .32s cubic-bezier(.2,.8,.2,1),height .38s cubic-bezier(.2,.9,.25,1)}
+#sheet.peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:none;background:linear-gradient(transparent,var(--bg));opacity:.0}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -2827,6 +2834,7 @@ function svcSheet(){
  :SVC.map(([c,n])=>`<div class="svcat kh">${n}</div><div class="tiles t3">${SV.filter(x=>x[4]===c).map(tile).join('')}</div>`).join('')));
  if(!ed&&!(S.promoX||{}).svc){const g=sheet.querySelector('#cardCtl');g&&g.insertAdjacentHTML('afterend',promoCard('svc'))}
 sheet.classList.add('glassy');back.classList.add('lite');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!ed)svcPeek(true);else{sheet.classList.remove('peek','pexp');sheet.style.height=''}}));
 }
 function pinToggle(k,add){
  const P=S.pins||(S.pins=[]);
@@ -3542,18 +3550,43 @@ window.profFly=profFly;
 function placePromo(){document.querySelectorAll('.promo').forEach(c=>{const t=c.querySelector('.pmtx'),x=c.querySelector('.pmx'),ic=c.querySelector('.pmic');if(!t||!x||!ic)return;const k=window.__phScale||1,cr=c.getBoundingClientRect();let r=0;t.querySelectorAll(':scope>*').forEach(e=>{const g=document.createRange();g.selectNodeContents(e);const b=e.tagName==='BUTTON'?e.getBoundingClientRect():g.getBoundingClientRect();r=Math.max(r,b.right)});const mid=((r+x.getBoundingClientRect().left)/2-cr.left)/k;c.style.setProperty('--pmx',(mid-ic.offsetWidth/2)+'px')})}
 (()=>{const ph=document.getElementById('phone'),t=document.querySelector('#scr>.top');if(ph&&t)ph.insertBefore(t,document.getElementById('scr').nextSibling)})();
 
-/* swipe down on the grab bar / header to close a bottom sheet (main sheet + AI sheet) */
+/* swipe on bottom sheets: grab bar / header drags down to close; the services sheet has a peek + full snap */
+const SNAP={peek:0};
+function svcPeek(on){
+ const sh=$('sheet');if(!sh.classList.contains('on'))return;const k=window.__phScale||1;
+ if(on){const t=sh.querySelector('.tiles'),f=t&&t.firstElementChild;if(!f)return;
+  const sr=sh.getBoundingClientRect(),fr=f.getBoundingClientRect();
+  SNAP.peek=Math.round((fr.top-sr.top)/k+sh.scrollTop+fr.height/k*.5);
+  sh.scrollTop=0;sh.classList.add('peek');sh.classList.remove('pexp');sh.style.height=SNAP.peek+'px';}
+ else{const ph=$('phone').getBoundingClientRect().height/k,full=Math.min(sh.scrollHeight,Math.round(ph*.88));
+  sh.classList.remove('peek');sh.classList.add('pexp');sh.style.height=full+'px';}
+}
 (()=>{let D=null;const H='.grab,.sh,.aihero';
  const close=el=>{el===$('ai')?closeAI():closeSheet()};
- document.addEventListener('pointerdown',e=>{const el=e.target.closest('#sheet.on,#ai.on');if(!el||!e.target.closest(H)||e.target.closest('button,input,textarea,a,[role=button]'))return;
-  D={el,y:e.clientY,t:performance.now(),dy:0,id:e.pointerId};el.style.transition='none'},true);
- document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const k=window.__phScale||1;D.dy=Math.max(0,(e.clientY-D.y)/k);const r=D.dy>0?D.dy:0;D.el.style.transform=`translateY(${r}px)`;D.v=(e.clientY-D.y)/k/Math.max(1,performance.now()-D.t)},true);
- const up=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;const el=d.el;
-  if(d.dy>110||(d.dy>30&&d.v>.5)){el.style.transition='';requestAnimationFrame(()=>{el.style.transform='';close(el)})}
-  else{el.style.transition='transform .28s cubic-bezier(.2,.9,.3,1.2)';el.style.transform='';setTimeout(()=>{el.style.transition=''},300)}};
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest('#sheet.on,#ai.on');if(!el||e.target.closest('input,textarea'))return;
+  const peek=el.classList.contains('peek');
+  if(!peek&&(!e.target.closest(H)||e.target.closest('button,a,[role=button]')))return;
+  D={el,y:e.clientY,t:performance.now(),dy:0,id:e.pointerId,peek,exp:el.classList.contains('pexp'),h:el.getBoundingClientRect().height/(window.__phScale||1),moved:false}},true);
+ document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const k=window.__phScale||1,dy=(e.clientY-D.y)/k;
+  if(!D.moved){if(Math.abs(dy)<7)return;D.moved=true;D.el.style.transition='none'}
+  D.dy=dy;D.v=dy/Math.max(1,performance.now()-D.t);
+  if(D.peek&&dy<0){D.el.style.height=Math.min(D.h-dy,$('phone').getBoundingClientRect().height/k*.88)+'px';D.el.style.transform=''}
+  else D.el.style.transform=`translateY(${Math.max(0,dy)}px)`},true);
+ const up=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;const el=d.el;if(!d.moved)return;
+  /* swallow the click that follows a drag */
+  const sw=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>removeEventListener('click',sw,true),350);
+  const ease='height .38s cubic-bezier(.2,.9,.25,1),transform .32s cubic-bezier(.2,.9,.3,1.1)';
+  if(d.peek&&(d.dy<-40||d.v<-.4)){el.style.transition=ease;el.style.transform='';svcPeek(false);return}
+  if(d.exp&&d.dy>90&&d.dy<320&&!(d.v>1.4)){el.style.transition=ease;el.style.transform='';svcPeek(true);return}
+  if(d.dy>110||(d.dy>30&&d.v>.5)){el.style.transition='';requestAnimationFrame(()=>{el.style.transform='';close(el)});return}
+  el.style.transition=ease;el.style.transform='';if(d.peek)el.style.height=SNAP.peek+'px';setTimeout(()=>{el.style.transition=''},400)};
  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
 })();
 
+
+/* any other sheet: drop the services peek sizing */
+(()=>{const _o=openSheet;openSheet=function(){const sh=$('sheet');sh.classList.remove('peek','pexp');sh.style.height='';return _o.apply(this,arguments)};
+ new MutationObserver(()=>{const sh=$('sheet');if(!sh.classList.contains('on')){setTimeout(()=>{if(!sh.classList.contains('on')){sh.classList.remove('peek','pexp');sh.style.height=''}},400)}}).observe($('sheet'),{attributes:true,attributeFilter:['class']})})();
 /* perf: only animate what is on screen */
 (()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.classList.contains('hero')){window.__heroVis=e.isIntersecting;if(e.isIntersecting&&window.__rcKick)__rcKick()}else{window.__mqVis=e.isIntersecting;if(e.isIntersecting&&mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}}}));
  const watch=()=>{io.disconnect();const h=document.querySelector('.hero'),m=document.querySelector('.hchips.out');if(h)io.observe(h);if(m)io.observe(m)};
