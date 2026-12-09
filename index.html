@@ -2095,6 +2095,16 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
  #phone,.phone{position:absolute!important;inset:0!important;height:auto!important}
 }
 </style>
+<style>
+/* less frost on header + action pills so the liquid-glass refraction shows */
+:is(#logo,#topPill,#actPill).gs-svg{background:hsl(0 0% 100% / .12)!important}
+body.dark :is(#logo,#topPill,#actPill).gs-svg{background:hsl(240 4% 14% / .22)!important}
+#topPill.gs-svg{backdrop-filter:url(#pillGlass) saturate(1.5)!important}
+#logo.gs-svg{backdrop-filter:url(#logoGlass) saturate(1.5)!important}
+#actPill.gs-svg{backdrop-filter:url(#apGlass) saturate(1.5)!important}
+:is(#actPill,#topPill,#logo).gs-fallback{-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(1.06)!important;backdrop-filter:blur(6px) saturate(1.9) brightness(1.06)!important}
+body.dark :is(#actPill,#topPill,#logo).gs-fallback{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 46%,rgba(255,255,255,.06)),hsl(240 4% 14% / .2)!important;-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(1.1)!important;backdrop-filter:blur(6px) saturate(1.9) brightness(1.1)!important}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
