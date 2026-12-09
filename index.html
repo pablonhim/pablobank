@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* phones: show the whole UI ~10% larger (lays out at a slightly narrower width, then scales up) */
+(function(){var w=Math.min(screen.width,screen.height);if(w>500||!('ontouchstart' in window))return;var z=1.1;document.querySelector('meta[name=viewport]').setAttribute('content','width='+Math.round(w/z)+',initial-scale='+z+',maximum-scale='+z+',user-scalable=no,viewport-fit=cover')})();</script>
 <meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
