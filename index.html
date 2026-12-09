@@ -1908,8 +1908,8 @@ body.dark .profpg .thm{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0
 </style>
 <style>
 /* profile page: content fades out under the header so it stays clean */
-#phone.pg-profile .top::before{content:"";position:absolute;left:-16px;right:-16px;top:-20px;bottom:-26px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(to bottom,var(--bg,#141414) 55%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
-#phone.pg-profile.pcomp .top::before{opacity:1}
+#phone::after{content:"";position:absolute;left:0;right:0;top:0;height:104px;z-index:7;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(to bottom,var(--bg,#141414) 50%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);border-radius:inherit}
+#phone.pg-profile.pcomp::after{opacity:1}
 </style>
 <style>
 /* report page: flow-dots background */
@@ -2059,6 +2059,14 @@ body.dark :is(#logo,#topPill).gs-fallback{background:hsl(240 4% 14% / .7)!import
  #phone #actPill{bottom:calc(13px + env(safe-area-inset-bottom))!important}
  #sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
 }
+</style>
+<style>
+/* no sideways scrolling anywhere; background art fixed and centred */
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+#scr{overflow-x:hidden!important;overscroll-behavior-x:none}
+#repBg{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;overflow:hidden!important;z-index:0;border-radius:inherit}
+#phone #repBg,#phone.pg-profile.pcomp #repBg{transform:none!important}
+#repBg::before,#phone.pg-profile #repBg::before{left:50%!important;top:158px!important;width:calc(100% + 32px)!important}
 </style>
 <script>
 {
@@ -3402,7 +3410,7 @@ function promoX(btn){
  const h=c.offsetHeight;c.animate([{height:h+'px',opacity:1,transform:'none'},{height:h+'px',opacity:0,transform:'scale(.96)',offset:.45},{height:'0px',opacity:0,transform:'scale(.96)',marginTop:'0px',marginBottom:'0px',paddingTop:'0px',paddingBottom:'0px'}],{duration:380,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'}).onfinish=()=>c.remove();
 }
 (()=>{const sc=document.getElementById('scr');sc&&sc.addEventListener('scroll',()=>{const ph=document.getElementById('phone'),t=sc.scrollTop;if(t>70)ph.classList.add('pcomp');else if(t<12)ph.classList.remove('pcomp')},{passive:true})})();
-(()=>{const ph=document.getElementById('phone');if(ph&&!document.getElementById('repBg')){const d=document.createElement('div');d.id='repBg';document.getElementById('scr').prepend(d)}})();
+(()=>{const ph=document.getElementById('phone');if(ph&&!document.getElementById('repBg')){const d=document.createElement('div');d.id='repBg';ph.prepend(d)}})();
 
 /* profile: photo flies into the header pill on scroll */
 let PF=null;
@@ -3453,7 +3461,7 @@ const _closeSheet=closeSheet;
 closeSheet=function(){
  const ph=$('phone');if(!ph.classList.contains('pm-open')||PILL.busy){return _closeSheet()}
  PILL.busy=true;const pill=$('actPill'),r1=phRect($('sheet'));
- const pw=pill.offsetWidth,ph_=ph.offsetWidth,ph_h=ph.offsetHeight,r0={l:(ph_-pw)/2,t:ph_h-13-54,w:pw,h:54};
+ const pw=pill.offsetWidth,ph_=ph.offsetWidth,ph_h=ph.offsetHeight,r0=PILL.r0||{l:(ph_-pw)/2,t:ph_h-(parseFloat(getComputedStyle(pill).bottom)||13)-54,w:pw,h:54};
  const kids=pill.querySelectorAll('.ib,.gdiv');kids.forEach(e=>{e.style.transition='none';e.classList.add('mx')});
  Object.assign(pill.style,{transition:'none',left:r1.l+'px',top:r1.t+'px',bottom:'auto',right:'auto',width:r1.w+'px',height:r1.h+'px',transform:'none'});
  void pill.offsetWidth;ph.classList.add('pm-closing');_closeSheet();ph.classList.remove('pm-open');
