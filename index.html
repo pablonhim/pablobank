@@ -2085,13 +2085,6 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
  #view{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 }
 </style>
-<style>
-/* iPhone home-screen app: WebKit gives a short layout box in standalone; 100vh is the true full screen there */
-@media (display-mode: standalone) and (max-width:500px){
- html,body{height:100vh!important;min-height:100vh!important}
- #phone,.phone{bottom:auto!important;height:100vh!important}
-}
-</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -3851,5 +3844,18 @@ void main() {
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+<script>
+/* TEMP: screen-size check for the home-screen app (tap the box to hide) */
+addEventListener('load',()=>{const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa&&!location.hash.includes('diag'))return;
+const pr=(css)=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;'+css;document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.round(h)};
+const ins=(side)=>{const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;height:env(safe-area-inset-'+side+')';document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return Math.round(h)};
+const ph=document.getElementById('phone').getBoundingClientRect();
+const out=document.createElement('div');out.style.cssText='position:fixed;left:8px;top:50%;z-index:99999;background:rgba(200,0,0,.85);color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:10px;white-space:pre';
+out.textContent=['screen '+screen.width+'x'+screen.height,'inner '+innerWidth+'x'+innerHeight,'vv '+Math.round(visualViewport?visualViewport.height:0),'html '+document.documentElement.clientHeight,'100vh '+pr('height:100vh')+'  100lvh '+pr('height:100lvh'),'100dvh '+pr('height:100dvh')+'  100svh '+pr('height:100svh'),'100% '+pr('height:100%')+'  inset0 '+pr('top:0;bottom:0'),'safe T'+ins('top')+' B'+ins('bottom'),'phone top '+Math.round(ph.top)+' h '+Math.round(ph.height),'standalone '+sa].join('\n');
+out.onclick=()=>out.remove();document.body.appendChild(out);
+const f=document.createElement('div');f.style.cssText='position:fixed;left:0;right:0;bottom:0;height:6px;background:#00e5ff;z-index:99998;pointer-events:none';document.body.appendChild(f);
+const g=document.createElement('div');g.style.cssText='position:fixed;left:0;right:0;top:calc(100vh - 6px);height:6px;background:#ff00e5;z-index:99998;pointer-events:none';document.body.appendChild(g);
+});
+</script>
 </body>
 </html>
