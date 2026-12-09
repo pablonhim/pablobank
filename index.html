@@ -2,9 +2,9 @@
 <html lang="km">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <script>/* phones: show the whole UI ~10% larger (lays out at a slightly narrower width, then scales up) */
-(function(){var w=Math.min(screen.width,screen.height);if(w>500||w<380||!('ontouchstart' in window))return;var z=1.1;document.querySelector('meta[name=viewport]').setAttribute('content','width='+Math.round(w/z)+',initial-scale='+z+',maximum-scale='+z+',user-scalable=no,viewport-fit=cover')})();</script>
+(function(){var w=Math.min(screen.width,screen.height);if(w>500||w<380||!('ontouchstart' in window))return;var z=1.1;document.querySelector('meta[name=viewport]').setAttribute('content','width='+Math.round(w/z)+',initial-scale='+z+',maximum-scale='+z+',user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content')})();</script>
 <meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2253,6 +2253,11 @@ body:not(.dark) .promo::before{opacity:.5!important}
  .bmrowh.scroll .tile{flex-basis:calc((100% - 40px)/6)!important}
 }
 </style>
+<style>
+/* keyboard open: action pill steps aside; sheets sit right above the keyboard */
+#phone.kb #actPill{opacity:0!important;pointer-events:none!important;transform:translateX(-50%) translateY(40px)!important}
+#phone.kb .sheet{max-height:calc(100% - 12px)!important}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -3684,6 +3689,18 @@ function profCloseFx(){
  c.style.cssText=`width:${W}px;height:${W}px;left:${(r.left-pr.left)/k}px;top:${(r.top-pr.top)/k}px`;ph.appendChild(c);
  return()=>{const an=c.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.5)',opacity:0}],{duration:500,easing:'ease',fill:'forwards'});an.onfinish=()=>c.remove()};
 }
+
+/* phones: when the keyboard opens, shrink the app to the visible area so inputs stay above the keyboard */
+(()=>{const vv=window.visualViewport;if(!vv)return;const ph=document.getElementById('phone');
+ const mob=()=>innerWidth<=500||(matchMedia('(pointer:coarse)').matches&&innerWidth<=1100);
+ let raf=0;const fit=()=>{raf=0;if(!mob())return;const kb=innerHeight-vv.height;
+  if(kb>80){ph.style.setProperty('top',vv.offsetTop+'px','important');ph.style.setProperty('bottom','auto','important');ph.style.setProperty('height',vv.height+'px','important');ph.classList.add('kb');
+   const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,[contenteditable]'))setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+  else if(ph.classList.contains('kb')){['top','bottom','height'].forEach(k=>ph.style.removeProperty(k));ph.classList.remove('kb')}};
+ const q=()=>{if(!raf)raf=requestAnimationFrame(fit)};vv.addEventListener('resize',q);vv.addEventListener('scroll',q);
+ document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))setTimeout(q,250)});
+ document.addEventListener('focusout',()=>setTimeout(q,250));
+})();
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
 const phRect=el=>{const p=$('phone').getBoundingClientRect(),r=el.getBoundingClientRect(),k=window.__phScale||1;return {l:(r.left-p.left)/k,t:(r.top-p.top)/k,w:r.width/k,h:r.height/k}};
