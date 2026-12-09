@@ -2161,6 +2161,10 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 #pfFly{transition:filter .4s ease,opacity .4s ease}
 #phone.pg-profile:has(>.sheet.on) #pfFly{filter:grayscale(1);opacity:.4}
 </style>
+<style>
+/* QR sheet on the profile page: photo keeps its colour (only shrinks) */
+#phone.pg-profile:has(>.sheet.on .myqr) #pfFly{filter:none;opacity:1}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
