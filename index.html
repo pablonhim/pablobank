@@ -2183,6 +2183,17 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 /* header avatar: no pop/scale while the shared photo is flying */
 #phone.subpg #avatar .avimg{transition:opacity .15s!important}
 </style>
+<style>
+/* profile cards slide in from the right, one after another */
+@keyframes pfCardIn{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+#view.pg-in .profpg>:not(.phero){animation:pfCardIn .6s cubic-bezier(.2,.8,.2,1) both!important}
+#view.pg-in .profpg>:nth-child(2){animation-delay:.06s!important}
+#view.pg-in .profpg>:nth-child(3){animation-delay:.12s!important}
+#view.pg-in .profpg>:nth-child(4){animation-delay:.18s!important}
+#view.pg-in .profpg>:nth-child(n+5){animation-delay:.24s!important}
+#view.pg-in .profpg>.phero{animation:none!important}
+</style>
+<style>.profpg .phero{transition:none!important}</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -3595,7 +3606,7 @@ function svcPeek(on){
 /* perf: only animate what is on screen */
 (()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.classList.contains('hero')){window.__heroVis=e.isIntersecting;if(e.isIntersecting&&window.__rcKick)__rcKick()}else{window.__mqVis=e.isIntersecting;if(e.isIntersecting&&mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}}}));
  const watch=()=>{io.disconnect();const h=document.querySelector('.hero'),m=document.querySelector('.hchips.out');if(h)io.observe(h);if(m)io.observe(m)};
- const _r=render;render=function(){_r.apply(this,arguments);watch()};watch();
+ const _r=render;render=function(){_r.apply(this,arguments);watch();if(S.tab==='profile'&&window.profFly)profFly(true)};watch();
  new MutationObserver(()=>{if(!document.querySelector('#phone>.sheet.on')){window.__rcKick&&__rcKick();if(mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}}}).observe(document.getElementById('sheet'),{attributes:true,attributeFilter:['class']});
  addEventListener('visibilitychange',()=>{if(!document.hidden&&mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}});
 })();
