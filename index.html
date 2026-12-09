@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>Pablo Bank Prototype</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, personal, "just the essentials" banking.
@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #1fcf78;outline-offse
   <div class="phone" id="phone">
     <div class="scr" id="scr">
       <div class="top">
-        <button class="av" id="avatar" aria-label="Profile"><span class="gs-sheen"></span><span class="gs-rim"></span><img class="avimg" src="avatar.jpg" alt=""></button>
+        <button class="av" id="avatar" aria-label="Profile"><span class="gs-sheen"></span><span class="gs-rim"></span><img decoding="async" class="avimg" src="avatar.jpg" alt=""></button>
         <h1 class="logo" id="logo"><button id="logoBtn" aria-label="P Bank services">P BANK<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></h1>
         <div class="gpill" id="topPill">
           <span class="gs-sheen"></span><span class="gs-rim"></span>
@@ -1914,9 +1914,6 @@ body.dark .profpg .thm{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0
 #phone.pg-profile.pcomp::after{opacity:1}
 </style>
 <style>
-/* report page: flow-dots background */
-#phone.pg-report #repBg::before{left:0;top:0;width:100%;height:auto;aspect-ratio:502.15/637.96;background-image:url(report-dots.svg);background-size:100% auto;background-position:top center;transform:translateY(-12px);animation:dotsDrift 14s ease-in-out infinite alternate}
-@keyframes dotsDrift{from{transform:translateY(-12px)}to{transform:translateY(12px)}}
 </style>
 <style>
 /* bg layer lives inside the scroller (sticky) so glass cards can blur it */
@@ -1983,7 +1980,7 @@ body.dark .profpg .thm{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0
 </style>
 <style>
 /* promo banner: helix graphic on the right */
-.promo::before{content:"";position:absolute;right:-30px;top:50%;width:62%;height:240%;transform:translateY(-50%);background:url(promo-helix.svg) right center/contain no-repeat;opacity:.55;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 55%);mask-image:linear-gradient(to right,transparent 0,#000 55%)}
+.promo::before{content:"";position:absolute;right:-30px;top:50%;width:62%;height:240%;transform:translateY(-50%);background:url(promo-helix.webp) right center/contain no-repeat;opacity:.55;pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 55%);mask-image:linear-gradient(to right,transparent 0,#000 55%)}
 body:not(.dark) .promo::before{filter:invert(1);opacity:.35}
 .promo>*{position:relative;z-index:1}
 .promo>.pmx{position:absolute}
@@ -2164,6 +2161,15 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 <style>
 /* QR sheet on the profile page: photo keeps its colour (only shrinks) */
 #phone.pg-profile:has(>.sheet.on .myqr) #pfFly{filter:none;opacity:.7}
+</style>
+<style>
+/* perf: static profile circles (a spinning layer under frosted cards re-blurs every frame) */
+#phone #repBg::before{animation:none!important}
+#repBg{will-change:opacity}
+/* perf: GPU-only transitions on sheets / pills; keep them on their own layer */
+.sheet,#ai,#actPill,#phone>.top,#pfFly{backface-visibility:hidden}
+.sheet{will-change:transform}
+
 </style>
 <script>
 {
@@ -2570,7 +2576,7 @@ void main() {
   if(window.rcMirror)rcMirror(cv);
  }
  function pose(t){st.tx=Math.sin(t*.7)*SET.tiltMax*.28;st.ty=Math.sin(t*.53+1.2)*SET.tiltMax*.4;st.lx=.5+Math.sin(t*.41)*.42;st.ly=.38+Math.sin(t*.33+.6)*.3}
- function loop(now){raf=0;if(!host||!host.isConnected||document.hidden)return;const dt=Math.min(1/30,Math.max(0,(now-last)/1000));last=now;clock+=dt;pose(clock);draw();raf=requestAnimationFrame(loop)}
+ function loop(now){raf=0;if(!host||!host.isConnected||document.hidden||window.__heroVis===false||(document.querySelector('#phone>.sheet.on')&&!document.querySelector('#sheet .dcfx')))return;if(now-last<31){raf=requestAnimationFrame(loop);return}const dt=Math.min(1/30,Math.max(0,(now-last)/1000));last=now;clock+=dt;pose(clock);draw();raf=requestAnimationFrame(loop)}
  function attach(){
   host=document.querySelector('.hero');if(!host){ro.disconnect();return}
   if(gl)host.prepend(cv);host.classList.toggle('nogl',!gl);
@@ -2578,6 +2584,7 @@ void main() {
   if(!still&&!raf){last=performance.now();raf=requestAnimationFrame(loop)}
  }
  document.addEventListener('visibilitychange',()=>{if(!still&&!raf&&host){last=performance.now();raf=requestAnimationFrame(loop)}});
+ window.__rcKick=()=>{if(!still&&!raf&&host&&host.isConnected){last=performance.now();raf=requestAnimationFrame(loop)}};
  return {attach};
 })();
 
@@ -2636,7 +2643,7 @@ function marquee(){
  if(!mqRaf&&!matchMedia('(prefers-reduced-motion: reduce)').matches){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}
 }
 function mqTick(now){
- mqRaf=0;const el=mqEl;if(!el||!el.isConnected)return;
+ mqRaf=0;const el=mqEl;if(!el||!el.isConnected||document.hidden||window.__mqVis===false||document.querySelector('#phone>.sheet.on'))return;
  const dt=Math.min(.05,(now-mqLast)/1000);mqLast=now;
  if(now>mqHold&&!document.hidden&&mqW){mqPos+=22*dt;if(mqPos<mqW*.5)mqPos+=mqW;if(mqPos>mqW*1.5)mqPos-=mqW;el.scrollLeft=mqPos}
  else if(mqW){let x=el.scrollLeft;if(x<mqW*.5){x+=mqW;el.scrollLeft=x}else if(x>mqW*2){x-=mqW;el.scrollLeft=x}mqPos=x}
@@ -2798,7 +2805,7 @@ function cardless(amt,cur2){
 }
 function myQr(){
  const q=S.qrAmt;
- openSheet(head('My QR')+`<div class="cam myqr"><div class="stampw"><div class="qrw"><img src="myqr.png" alt="My payment QR code" width="252" height="252"></div></div><p>${q?`<b class="qamt">Request ${fmt(q.a,q.c)}</b>`:''}Main Savings •••• 4821</p></div>
+ openSheet(head('My QR')+`<div class="cam myqr"><div class="stampw"><div class="qrw"><img decoding="async" src="myqr.webp" alt="My payment QR code" width="252" height="252"></div></div><p>${q?`<b class="qamt">Request ${fmt(q.a,q.c)}</b>`:''}Main Savings •••• 4821</p></div>
  <div class="amt" style="margin-top:0"><input id="qrIn" inputmode="decimal" placeholder="Set amount (optional)" value="${q?q.a:''}" aria-label="Amount to request"><div class="seg"><button data-qc="USD" class="${!q||q.c==='USD'?'on':''}">$</button><button data-qc="KHR" class="${q&&q.c==='KHR'?'on':''}">៛</button></div></div>
  <div class="two" style="margin-top:10px"><button class="btn ghost" id="${q?'qrClear':'qrShare'}" ${q?'':'data-soon="Sharing"'}>${q?'Clear amount':'Share'}</button><button class="btn" id="qrSet">${'Lock amount'}</button></div>`);
  cur={qr2:1,c:q?q.c:'USD'};
@@ -2836,7 +2843,7 @@ function svc(){
 const rm=()=>{if(sheet.classList.contains('on')&&sheet.dataset.k==='more'){const t=sheet.scrollTop;moreSheet();sheet.scrollTop=t}};
 function profHtml(){
  const R=(k,v,ic)=>`<div class="pr"><span class="pk kh">${k}</span><span class="pv">${v}</span></div>`;
- return `<div class="prof"><img class="pimg" src="avatar.jpg" alt=""><div class="pid"><b>Nhim Chanborey</b><small class="kh">អតិថិជន P Bank តាំងពីឆ្នាំ 2021 · <span class="pver">✓ បានផ្ទៀងផ្ទាត់</span></small></div></div>
+ return `<div class="prof"><img decoding="async" class="pimg" src="avatar.jpg" alt=""><div class="pid"><b>Nhim Chanborey</b><small class="kh">អតិថិជន P Bank តាំងពីឆ្នាំ 2021 · <span class="pver">✓ បានផ្ទៀងផ្ទាត់</span></small></div></div>
  <section class="card pinfo">
   ${R('ឈ្មោះពេញ','NHIM CHANBOREY')}
   ${R('ឈ្មោះជាខ្មែរ','<span class="kh">ញឹម ច័ន្ទបុរី</span>')}
@@ -2851,7 +2858,7 @@ function profHtml(){
 `}
 function moreSheet(){openSheet(head('<span class="kh">គណនីរបស់ខ្ញុំ</span>')+profHtml()+more().replace(/^\s*<h2[^>]*>.*?<\/h2>/,'')+`<button class="btn ghost kh logout" id="logoutBtn">${I.left}ចាកចេញ</button>`);sheet.dataset.k='more'}
 function logout(){closeSheet();let l=$('lockScr');if(!l){l=document.createElement('div');l.id='lockScr';l.className='lock';$('phone').appendChild(l)}
- l.innerHTML=`<div class="lk-in"><img src="avatar.jpg" alt=""><h3 class="kh">អ្នកបានចាកចេញហើយ</h3><p class="kh">សូមស្វាគមន៍ម្តងទៀត Nhim Chanborey</p><button class="btn kh" id="loginBtn">ចូលគណនីវិញ</button></div>`;
+ l.innerHTML=`<div class="lk-in"><img decoding="async" src="avatar.jpg" alt=""><h3 class="kh">អ្នកបានចាកចេញហើយ</h3><p class="kh">សូមស្វាគមន៍ម្តងទៀត Nhim Chanborey</p><button class="btn kh" id="loginBtn">ចូលគណនីវិញ</button></div>`;
  requestAnimationFrame(()=>l.classList.add('on'))}
 function more(){
  return `<h2 class="kh" style="margin:6px 2px 14px;font-size:20px">ផ្សេងៗ</h2>
@@ -3210,7 +3217,7 @@ document.addEventListener('click',e=>{
  if(x=g('[data-rng]')){S.range=+x.dataset.rng;render();fltDD(true);return}
  if(x=g('[data-shw]')){S.show=x.dataset.shw;render();fltDD(true);return}
  if(g('#myQrBtn')){myQr();return}
- if(false){openSheet(head('My QR')+`<div class="cam myqr"><div class="stampw"><div class="qrw"><img src="myqr.png" alt="My payment QR code" width="252" height="252"></div></div><p>Main Savings •••• 4821</p></div><p class="sub" style="text-align:center;margin:0 0 14px">Show this code to receive money in ៛ or $.</p><div class="two"><button class="btn ghost" data-soon="Sharing">Share</button><button class="btn" data-close>Done</button></div>`);return}
+ if(false){openSheet(head('My QR')+`<div class="cam myqr"><div class="stampw"><div class="qrw"><img decoding="async" src="myqr.webp" alt="My payment QR code" width="252" height="252"></div></div><p>Main Savings •••• 4821</p></div><p class="sub" style="text-align:center;margin:0 0 14px">Show this code to receive money in ៛ or $.</p><div class="two"><button class="btn ghost" data-soon="Sharing">Share</button><button class="btn" data-close>Done</button></div>`);return}
  if(g('#cardCtl')||g('#cardCtl2')){cardCtl();return}
  if(g('#frzSw')){S.frozen=!S.frozen;render();cardCtl();toast(S.frozen?'Card frozen. QR and card payments are stopped.':'Card unfrozen');return}
  if(x=g('[data-lim]')){S.limit=+x.dataset.lim;render();cardCtl();toast('Daily limit set to '+fU(S.limit));return}
@@ -3314,7 +3321,7 @@ $('attIn').addEventListener('change',e=>{
  freezeCur('');pend={q:(img?'📷 ':'📎 ')+f.name};
  say(`<h4>Got it. What should I do with this?</h4><p class="sub" style="margin:0 0 10px">For example, pay a bill from a photo, or save it as a receipt.</p>
  <div class="sgw"><button class="sg" data-q="បង់ថ្លៃភ្លើង EDC យកពីកុងលុយខ្មែរ 640,000">${I.bolt}Pay this bill</button><button class="sg" data-soon="Save as receipt">${I.doc}Save as receipt</button></div><div class="rcw"><button class="btn ghost" data-aihome>${I.spark}Ask something else</button></div>`,true);
- if(img)requestAnimationFrame(()=>{const m=[...$('aib').querySelectorAll('.res.chat:not(.past) .me')].pop();if(m)m.insertAdjacentHTML('afterbegin',`<img class="meimg" src="${url}" alt="">`)});
+ if(img)requestAnimationFrame(()=>{const m=[...$('aib').querySelectorAll('.res.chat:not(.past) .me')].pop();if(m)m.insertAdjacentHTML('afterbegin',`<img decoding="async" class="meimg" src="${url}" alt="">`)});
 });
 $('qf').addEventListener('submit',e=>{e.preventDefault();if($('mention')&&$('mention').classList.contains('on'))return;run($('qi').value)});
 
@@ -3522,7 +3529,7 @@ function profFly(re){
  const lg=lgo.getBoundingClientRect(),ts=30*k,tl=lg.left+6*k,tt=lg.top+(lg.height-ts)/2;
  const cur=PF.top0-sc.scrollTop*k,y=cur+(tt-cur)*e,x=PF.left+(tl-PF.left)*e,s=(PF.w+(ts-PF.w)*e)/PF.w;
  /* draw the flying photo in a layer outside the scroller so it never fights iOS scrolling */
- let ov=$('pfFly');if(!ov){ov=document.createElement('div');ov.id='pfFly';ov.innerHTML=`<img src="${img.src}" alt="">`;ph.appendChild(ov)}
+ let ov=$('pfFly');if(!ov){ov=document.createElement('div');ov.id='pfFly';ov.innerHTML=`<img decoding="async" src="${img.src}" alt="">`;ph.appendChild(ov)}
  const prr=ph.getBoundingClientRect();img.style.transform='none';
  ov.style.width=ov.style.height=(PF.w/k)+'px';
  ov.style.transform=`translate3d(${((x-prr.left)/k).toFixed(2)}px,${((y-prr.top)/k).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
@@ -3533,7 +3540,6 @@ window.profFly=profFly;
 
 /* promo: keep the icon centred between the text and the × */
 function placePromo(){document.querySelectorAll('.promo').forEach(c=>{const t=c.querySelector('.pmtx'),x=c.querySelector('.pmx'),ic=c.querySelector('.pmic');if(!t||!x||!ic)return;const k=window.__phScale||1,cr=c.getBoundingClientRect();let r=0;t.querySelectorAll(':scope>*').forEach(e=>{const g=document.createRange();g.selectNodeContents(e);const b=e.tagName==='BUTTON'?e.getBoundingClientRect():g.getBoundingClientRect();r=Math.max(r,b.right)});const mid=((r+x.getBoundingClientRect().left)/2-cr.left)/k;c.style.setProperty('--pmx',(mid-ic.offsetWidth/2)+'px')})}
-new MutationObserver(()=>requestAnimationFrame(placePromo)).observe(document.getElementById('phone'),{childList:true,subtree:true});
 (()=>{const ph=document.getElementById('phone'),t=document.querySelector('#scr>.top');if(ph&&t)ph.insertBefore(t,document.getElementById('scr').nextSibling)})();
 
 /* swipe down on the grab bar / header to close a bottom sheet (main sheet + AI sheet) */
@@ -3546,6 +3552,14 @@ new MutationObserver(()=>requestAnimationFrame(placePromo)).observe(document.get
   if(d.dy>110||(d.dy>30&&d.v>.5)){el.style.transition='';requestAnimationFrame(()=>{el.style.transform='';close(el)})}
   else{el.style.transition='transform .28s cubic-bezier(.2,.9,.3,1.2)';el.style.transform='';setTimeout(()=>{el.style.transition=''},300)}};
  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+})();
+
+/* perf: only animate what is on screen */
+(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.target.classList.contains('hero')){window.__heroVis=e.isIntersecting;if(e.isIntersecting&&window.__rcKick)__rcKick()}else{window.__mqVis=e.isIntersecting;if(e.isIntersecting&&mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}}}));
+ const watch=()=>{io.disconnect();const h=document.querySelector('.hero'),m=document.querySelector('.hchips.out');if(h)io.observe(h);if(m)io.observe(m)};
+ const _r=render;render=function(){_r.apply(this,arguments);watch()};watch();
+ new MutationObserver(()=>{if(!document.querySelector('#phone>.sheet.on')){window.__rcKick&&__rcKick();if(mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}}}).observe(document.getElementById('sheet'),{attributes:true,attributeFilter:['class']});
+ addEventListener('visibilitychange',()=>{if(!document.hidden&&mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}});
 })();
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
