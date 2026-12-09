@@ -3604,14 +3604,14 @@ function svcPeek(on){
 const PFX_E='cubic-bezier(.32,.72,.2,1)';
 function profOpenFx(){
  return()=>requestAnimationFrame(()=>{profFly(true);const ov=$('pfFly');if(!ov)return;ov.style.animation='none';const im=ov.querySelector('img');if(!im)return;
-  im.animate([{transform:'scale(.15)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.75},{transform:'scale(1)',opacity:1}],{duration:560,delay:120,easing:PFX_E,fill:'backwards'})});
+  im.animate([{transform:'scale(.5)',opacity:0},{opacity:1,offset:.55},{transform:'scale(1)',opacity:1}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
 }
 function profCloseFx(){
  const ov=$('pfFly'),ph=$('phone');if(!ov)return null;
  const k=window.__phScale||1,pr=ph.getBoundingClientRect(),im=ov.querySelector('img'),r=(im||ov).getBoundingClientRect();
  const c=document.createElement('img');c.src=(im&&im.src)||'avatar.jpg';c.className='pfClone';const W=r.width/k;
  c.style.cssText=`width:${W}px;height:${W}px;left:${(r.left-pr.left)/k}px;top:${(r.top-pr.top)/k}px`;ph.appendChild(c);
- return()=>{const an=c.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.15)',opacity:0}],{duration:340,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});an.onfinish=()=>c.remove()};
+ return()=>{const an=c.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.5)',opacity:0}],{duration:500,easing:'ease',fill:'forwards'});an.onfinish=()=>c.remove()};
 }
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
