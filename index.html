@@ -2133,6 +2133,12 @@ body:not(.dark) .pins>[data-psv],body:not(.dark) .pins>button{box-shadow:none!im
 #phone #actPill{transition:opacity .4s ease,transform .45s cubic-bezier(.4,0,.2,1),filter .4s ease}
 #phone:has(>.sheet.on)>.top{opacity:.4;filter:grayscale(1)}
 </style>
+<style>
+/* light mode: soft grey app background so white cards stand out */
+body:not(.dark){--bg:#eef0f3;--soft:#e6e8ec;--line:#e1e3e8}
+body:not(.dark) .phone,body:not(.dark) #phone{background:var(--bg)}
+@media(max-width:500px){html:has(body:not(.dark)),body:not(.dark){background:#eef0f3!important}}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
