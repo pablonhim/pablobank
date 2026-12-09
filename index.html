@@ -2178,6 +2178,11 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 #sheet.peek,#sheet.pexp{transition:transform .32s cubic-bezier(.2,.8,.2,1),height .38s cubic-bezier(.2,.9,.25,1)}
 #sheet.peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:none;background:linear-gradient(transparent,var(--bg));opacity:.0}
 </style>
+<style>
+.pfClone{position:absolute;left:0;top:0;z-index:30;border-radius:50%;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+/* header avatar: no pop/scale while the shared photo is flying */
+#phone.subpg #avatar .avimg{transition:opacity .15s!important}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -3232,7 +3237,7 @@ document.addEventListener('click',e=>{
  if(x=g('[data-soon]')){toast(x.dataset.soon+' — coming soon in this prototype');return}
  if(g('#logoutBtn')){logout();return}
  if(g('#loginBtn')){$('lockScr').classList.remove('on');toast('សូមស្វាគមន៍ការត្រឡប់មកវិញ');return}
- if(g('#avatar')){if($('phone').classList.contains('subpg')){S.tab='home';render();$('scr').scrollTop=0;return}S.tab='profile';render();$('scr').scrollTop=0;return}
+ if(g('#avatar')){if($('phone').classList.contains('subpg')){const pf=S.tab==='profile'?profCloseFx():null;S.tab='home';render();$('scr').scrollTop=0;pf&&pf();return}const po=profOpenFx();S.tab='profile';render();$('scr').scrollTop=0;po();return}
  if(g('#inboxBtn')){openSheet(head('Inbox')+[['bolt','Electricity bill is ready','EDC · 640,000៛ due Dec 10'],['phone','Top-up reminder','Your phone credit runs out in 2 days'],['piggy','Nice saving!','You spent less than you earned in September']].map(n=>`<div class="pick"><span class="ic">${I[n[0]]}</span><span><b>${n[1]}</b><small>${n[2]}</small></span></div>`).join(''));return}
  if(x=g('[data-flow]')){const k=x.dataset.flow;k==='qr'?flowQR():flowPick(k);return}
  if(g('[data-sback]')){sheetBack();return}
@@ -3594,6 +3599,29 @@ function svcPeek(on){
  new MutationObserver(()=>{if(!document.querySelector('#phone>.sheet.on')){window.__rcKick&&__rcKick();if(mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}}}).observe(document.getElementById('sheet'),{attributes:true,attributeFilter:['class']});
  addEventListener('visibilitychange',()=>{if(!document.hidden&&mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}});
 })();
+
+/* shared-element: header avatar <-> big profile photo (transform/opacity only) */
+const PFX_E='cubic-bezier(.32,.72,.2,1)';
+function profOpenFx(){
+ const a=document.querySelector('#avatar .avimg'),ph=$('phone');if(!a)return()=>{};
+ const k=window.__phScale||1,pr=ph.getBoundingClientRect(),ar=a.getBoundingClientRect();
+ const A={x:(ar.left-pr.left)/k,y:(ar.top-pr.top)/k,w:ar.width/k};
+ return()=>requestAnimationFrame(()=>{profFly(true);const ov=$('pfFly');if(!ov)return;
+  ov.style.animation='none';const W=ov.offsetWidth,img=document.querySelector('.profpg .phero .pimg');if(!img||!W)return;
+  const ir=img.getBoundingClientRect(),ex=(pr.width/k-W)/2,ey=(ir.top-pr.top)/k;
+  const an=ov.animate([{transform:`translate3d(${A.x}px,${A.y}px,0) scale(${A.w/W})`},{transform:`translate3d(${ex}px,${ey}px,0) scale(1)`}],{duration:520,easing:PFX_E});
+  an.onfinish=()=>profFly(true)});
+}
+function profCloseFx(){
+ const ov=$('pfFly'),ph=$('phone');if(!ov)return null;
+ const k=window.__phScale||1,pr=ph.getBoundingClientRect(),im=ov.querySelector('img'),r=(im||ov).getBoundingClientRect();
+ const c=document.createElement('img');c.src=(im||ov).src||'avatar.jpg';c.className='pfClone';const W=r.width/k;
+ c.style.cssText=`width:${W}px;height:${W}px;transform:translate3d(${(r.left-pr.left)/k}px,${(r.top-pr.top)/k}px,0)`;ph.appendChild(c);
+ return()=>requestAnimationFrame(()=>{const a=document.querySelector('#avatar .avimg');if(!a){c.remove();return}
+  a.style.visibility='hidden';a.style.transition='none';a.style.transform='none';a.style.opacity='1';const ar=a.getBoundingClientRect();
+  const an=c.animate([{transform:c.style.transform},{transform:`translate3d(${(ar.left-pr.left)/k}px,${(ar.top-pr.top)/k}px,0) scale(${ar.width/k/W})`}],{duration:460,easing:PFX_E,fill:'forwards'});
+  an.onfinish=()=>{a.style.visibility='';a.style.transform='';a.style.opacity='';c.remove();requestAnimationFrame(()=>a.style.transition='')}});
+}
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
 const phRect=el=>{const p=$('phone').getBoundingClientRect(),r=el.getBoundingClientRect(),k=window.__phScale||1;return {l:(r.left-p.left)/k,t:(r.top-p.top)/k,w:r.width/k,h:r.height/k}};
