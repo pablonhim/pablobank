@@ -2232,7 +2232,7 @@ body:not(.dark) .promo:is([data-pi="1"],[data-pi="2"])::before{filter:invert(.7)
 .promo::before{opacity:.78!important}
 body:not(.dark) .promo::before{opacity:.5!important}
 /* profile circles: grow with `scale`, spin with `rotate`, so the two never fight (no pop on open) */
-#repBg::before,#phone.pg-profile #repBg::before,#phone:is(.pg-report,.pg-profile) #repBg::before{transform:translate(-50%,-50%)!important;scale:.9;transition:scale .9s cubic-bezier(.2,.8,.2,1)}
+#repBg::before,#phone.pg-profile #repBg::before,#phone:is(.pg-report,.pg-profile) #repBg::before{transform:none!important;translate:-50% -50%;scale:.9;transition:scale .9s cubic-bezier(.2,.8,.2,1)}
 #phone.pg-profile #repBg::before{scale:1}
 @keyframes repTurn{to{rotate:360deg}}
 #phone.pg-profile:not(.pcomp) #repBg::before{animation:repTurn 90s linear infinite!important}
