@@ -2055,7 +2055,6 @@ body.dark :is(#logo,#topPill).gs-fallback{background:hsl(240 4% 14% / .7)!import
 <style>
 /* real-phone / installed app: respect the notch and home bar */
 @media(max-width:500px){
- #scr{padding-top:calc(12px + env(safe-area-inset-top))!important}
  #phone #actPill{bottom:calc(13px + env(safe-area-inset-bottom))!important}
  #sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
 }
@@ -2067,6 +2066,15 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
 #repBg{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;overflow:hidden!important;z-index:0;border-radius:inherit}
 #phone #repBg,#phone.pg-profile.pcomp #repBg{transform:none!important}
 #repBg::before,#phone.pg-profile #repBg::before{left:50%!important;top:158px!important;width:calc(100% + 32px)!important}
+</style>
+<style>
+/* native feel: header + action pill never move; only the content bounces */
+#phone>.top{position:absolute!important;top:calc(2px + env(safe-area-inset-top))!important;left:0;right:0;margin:0!important;z-index:8}
+#scr{padding-top:calc(74px + env(safe-area-inset-top))!important}
+@media(max-width:500px){
+ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+ .stage{height:100%}
+}
 </style>
 <script>
 {
@@ -3433,6 +3441,7 @@ window.profFly=profFly;
 /* promo: keep the icon centred between the text and the × */
 function placePromo(){document.querySelectorAll('.promo').forEach(c=>{const t=c.querySelector('.pmtx'),x=c.querySelector('.pmx'),ic=c.querySelector('.pmic');if(!t||!x||!ic)return;const k=window.__phScale||1,cr=c.getBoundingClientRect();let r=0;t.querySelectorAll(':scope>*').forEach(e=>{const g=document.createRange();g.selectNodeContents(e);const b=e.tagName==='BUTTON'?e.getBoundingClientRect():g.getBoundingClientRect();r=Math.max(r,b.right)});const mid=((r+x.getBoundingClientRect().left)/2-cr.left)/k;c.style.setProperty('--pmx',(mid-ic.offsetWidth/2)+'px')})}
 new MutationObserver(()=>requestAnimationFrame(placePromo)).observe(document.getElementById('phone'),{childList:true,subtree:true});
+(()=>{const ph=document.getElementById('phone'),t=document.querySelector('#scr>.top');if(ph&&t)ph.insertBefore(t,document.getElementById('scr').nextSibling)})();
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
 const phRect=el=>{const p=$('phone').getBoundingClientRect(),r=el.getBoundingClientRect(),k=window.__phScale||1;return {l:(r.left-p.left)/k,t:(r.top-p.top)/k,w:r.width/k,h:r.height/k}};
