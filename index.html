@@ -2224,7 +2224,7 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 body:not(.dark) .promo:is([data-pi="1"],[data-pi="2"])::before{filter:invert(.7)!important}
 /* action pill sits a little lower */
 #phone #actPill{bottom:13px!important}
-@media(max-width:500px){#phone #actPill{bottom:calc(12px + env(safe-area-inset-bottom))!important}}
+@media(max-width:500px){#phone #actPill{bottom:max(10px,calc(env(safe-area-inset-bottom) - 6px))!important}}
 </style>
 <style>#topPill{overflow:hidden}#topPill>*{flex-shrink:0}</style>
 <style>
