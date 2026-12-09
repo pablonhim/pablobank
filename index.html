@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="P Bank">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -2083,6 +2083,16 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
  body:not(.dark),body:not(.dark) html{background:#f3f3f4}
  #phone,.phone{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:0!important;transform:none!important}
  #view{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+}
+</style>
+<style>
+/* iPhone home-screen app: draw behind the clock/battery AND reach the bottom edge.
+   iOS makes the layout box one status-bar shorter here, so grow the page by that much and pin the app to it. */
+@media (display-mode: standalone) and (max-width:500px){
+ html{position:static!important;inset:auto!important;width:100%!important;height:calc(100% + env(safe-area-inset-top))!important;min-height:calc(100% + env(safe-area-inset-top))!important;overflow:hidden!important;overscroll-behavior:none}
+ body{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;margin:0;overflow:hidden!important;overscroll-behavior:none}
+ .stage{height:100%!important}
+ #phone,.phone{position:absolute!important;inset:0!important;height:auto!important}
 }
 </style>
 <script>
