@@ -2204,6 +2204,28 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 #view.pg-in .profpg>:nth-child(4){animation-delay:.45s!important}
 #view.pg-in .profpg>:nth-child(n+5){animation-delay:.5s!important}
 </style>
+<style>
+/* profile circles spin again (paused while scrolled, where the cards blur them) */
+#phone.pg-profile:not(.pcomp) #repBg::before{animation:repSpin 90s linear infinite!important}
+/* back from profile: page content fades away first */
+#phone.pg-leave #view,#phone.pg-leave #repBg,#phone.pg-leave #pfFly{opacity:0!important;transition:opacity .22s ease!important}
+#phone.pg-leave #view{transform:translateY(10px);transition:opacity .22s ease,transform .22s ease!important}
+/* profile cards: shorter wait */
+#view.pg-in .profpg>:not(.phero){animation-delay:.12s!important}
+#view.pg-in .profpg>:nth-child(2){animation-delay:.16s!important}
+#view.pg-in .profpg>:nth-child(3){animation-delay:.2s!important}
+#view.pg-in .profpg>:nth-child(4){animation-delay:.24s!important}
+#view.pg-in .profpg>:nth-child(n+5){animation-delay:.28s!important}
+/* favourites grid: no shadow */
+.bmrowh .tile,.bmrowh .bmt,body.dark .bmrowh .tile,body.dark .bmrowh .bmt{box-shadow:none!important}
+/* each promo slide gets its own artwork */
+.promo[data-pi="1"]::before{background-image:url(promo-bloom.webp)!important;width:58%!important;height:200%!important;right:-40px!important}
+.promo[data-pi="2"]::before{background-image:url(promo-rings.webp)!important;width:58%!important;height:200%!important;right:-40px!important}
+body:not(.dark) .promo:is([data-pi="1"],[data-pi="2"])::before{filter:invert(.7)!important}
+/* action pill sits a little lower */
+#phone #actPill{bottom:8px!important}
+@media(max-width:500px){#phone #actPill{bottom:calc(6px + env(safe-area-inset-bottom))!important}}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -3258,7 +3280,7 @@ document.addEventListener('click',e=>{
  if(x=g('[data-soon]')){toast(x.dataset.soon+' — coming soon in this prototype');return}
  if(g('#logoutBtn')){logout();return}
  if(g('#loginBtn')){$('lockScr').classList.remove('on');toast('សូមស្វាគមន៍ការត្រឡប់មកវិញ');return}
- if(g('#avatar')){if($('phone').classList.contains('subpg')){const pf=S.tab==='profile'?profCloseFx():null;S.tab='home';render();$('scr').scrollTop=0;pf&&pf();return}const po=profOpenFx();S.tab='profile';render();$('scr').scrollTop=0;po();return}
+ if(g('#avatar')){if($('phone').classList.contains('subpg')){if(S.tab==='profile'){if($('phone').classList.contains('pg-leave'))return;const pf=profCloseFx();pf&&pf();$('phone').classList.add('pg-leave');setTimeout(()=>{S.tab='home';render();$('scr').scrollTop=0;$('phone').classList.remove('pg-leave')},230);return}S.tab='home';render();$('scr').scrollTop=0;return}const po=profOpenFx();S.tab='profile';render();$('scr').scrollTop=0;po();return}
  if(g('#inboxBtn')){openSheet(head('Inbox')+[['bolt','Electricity bill is ready','EDC · 640,000៛ due Dec 10'],['phone','Top-up reminder','Your phone credit runs out in 2 days'],['piggy','Nice saving!','You spent less than you earned in September']].map(n=>`<div class="pick"><span class="ic">${I[n[0]]}</span><span><b>${n[1]}</b><small>${n[2]}</small></span></div>`).join(''));return}
  if(x=g('[data-flow]')){const k=x.dataset.flow;k==='qr'?flowQR():flowPick(k);return}
  if(g('[data-sback]')){sheetBack();return}
