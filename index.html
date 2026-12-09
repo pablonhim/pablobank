@@ -2112,6 +2112,21 @@ body.dark :is(#actPill,#topPill,#logo).gs-fallback{background:linear-gradient(18
 @keyframes pfIn{from{opacity:0}}
 #phone.pg-profile .profpg .phero .pimg{visibility:hidden}
 </style>
+<style>
+/* grab area: drag to close */
+#sheet .grab,#ai .grab{position:relative;cursor:grab}
+#sheet .grab::after,#ai .grab::after{content:"";position:absolute;left:-60px;right:-60px;top:-12px;bottom:-12px}
+#sheet .grab,#sheet>.sh,#ai .grab,#ai .aihero{touch-action:none}
+/* card carousel: crisp edge in both themes, and room so the shadow is not clipped */
+.dc::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.8);pointer-events:none;z-index:6}
+body.dark .dc::after{border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.dcs{padding-top:14px!important;padding-bottom:26px!important;margin:-14px 0 -20px!important;background:none!important}
+.dcw{background:none!important}
+</style>
+<style>
+/* light mode: balance-card shortcuts get a fine border instead of a shadow */
+body:not(.dark) .pins>[data-psv],body:not(.dark) .pins>button{box-shadow:none!important;border:1px solid rgba(17,18,20,.12)!important}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -3440,7 +3455,7 @@ const PROMOS=[
 function promoCard(w){
  if((S.promoX||{})[w])return '';
  const sl=PROMOS.map((p,i)=>`<div class="promo" data-pi="${i}"><span class="pmtx"><b class="kh">${p.t}</b><small class="kh">${p.d}</small><button class="pmcta kh" data-promogo="${i}">ស្វែងយល់បន្ថែម ›</button></span></div>`).join('');
- return `<div class="pmcar" data-promo="${w}"><div class="pmtrack">${sl}</div><button class="pmx" data-promox="${w}" aria-label="Dismiss">${I.x}</button><div class="pmdots">${PROMOS.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div></div>`;
+ return `<div class="pmcar" data-promo="${w}"><div class="pmtrack">${sl}</div><div class="pmdots">${PROMOS.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div></div>`;
 }
 function promoSheet(i){
  const p=PROMOS[i||0];cur={pmI:i||0};
@@ -3482,6 +3497,18 @@ window.profFly=profFly;
 function placePromo(){document.querySelectorAll('.promo').forEach(c=>{const t=c.querySelector('.pmtx'),x=c.querySelector('.pmx'),ic=c.querySelector('.pmic');if(!t||!x||!ic)return;const k=window.__phScale||1,cr=c.getBoundingClientRect();let r=0;t.querySelectorAll(':scope>*').forEach(e=>{const g=document.createRange();g.selectNodeContents(e);const b=e.tagName==='BUTTON'?e.getBoundingClientRect():g.getBoundingClientRect();r=Math.max(r,b.right)});const mid=((r+x.getBoundingClientRect().left)/2-cr.left)/k;c.style.setProperty('--pmx',(mid-ic.offsetWidth/2)+'px')})}
 new MutationObserver(()=>requestAnimationFrame(placePromo)).observe(document.getElementById('phone'),{childList:true,subtree:true});
 (()=>{const ph=document.getElementById('phone'),t=document.querySelector('#scr>.top');if(ph&&t)ph.insertBefore(t,document.getElementById('scr').nextSibling)})();
+
+/* swipe down on the grab bar / header to close a bottom sheet (main sheet + AI sheet) */
+(()=>{let D=null;const H='.grab,.sh,.aihero';
+ const close=el=>{el===$('ai')?closeAI():closeSheet()};
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest('#sheet.on,#ai.on');if(!el||!e.target.closest(H)||e.target.closest('button,input,textarea,a,[role=button]'))return;
+  D={el,y:e.clientY,t:performance.now(),dy:0,id:e.pointerId};el.style.transition='none'},true);
+ document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const k=window.__phScale||1;D.dy=Math.max(0,(e.clientY-D.y)/k);const r=D.dy>0?D.dy:0;D.el.style.transform=`translateY(${r}px)`;D.v=(e.clientY-D.y)/k/Math.max(1,performance.now()-D.t)},true);
+ const up=e=>{if(!D||e.pointerId!==D.id)return;const d=D;D=null;const el=d.el;
+  if(d.dy>110||(d.dy>30&&d.v>.5)){el.style.transition='';requestAnimationFrame(()=>{el.style.transform='';close(el)})}
+  else{el.style.transition='transform .28s cubic-bezier(.2,.9,.3,1.2)';el.style.transform='';setTimeout(()=>{el.style.transition=''},300)}};
+ document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+})();
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
 const phRect=el=>{const p=$('phone').getBoundingClientRect(),r=el.getBoundingClientRect(),k=window.__phScale||1;return {l:(r.left-p.left)/k,t:(r.top-p.top)/k,w:r.width/k,h:r.height/k}};
