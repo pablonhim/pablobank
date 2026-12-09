@@ -2227,6 +2227,22 @@ body:not(.dark) .promo:is([data-pi="1"],[data-pi="2"])::before{filter:invert(.7)
 @media(max-width:500px){#phone #actPill{bottom:calc(12px + env(safe-area-inset-bottom))!important}}
 </style>
 <style>#topPill{overflow:hidden}#topPill>*{flex-shrink:0}</style>
+<style>
+/* banner art a bit stronger */
+.promo::before{opacity:.78!important}
+body:not(.dark) .promo::before{opacity:.5!important}
+/* profile circles: grow with `scale`, spin with `rotate`, so the two never fight (no pop on open) */
+#repBg::before,#phone.pg-profile #repBg::before,#phone:is(.pg-report,.pg-profile) #repBg::before{transform:translate(-50%,-50%)!important;scale:.9;transition:scale .9s cubic-bezier(.2,.8,.2,1)}
+#phone.pg-profile #repBg::before{scale:1}
+@keyframes repTurn{to{rotate:360deg}}
+#phone.pg-profile:not(.pcomp) #repBg::before{animation:repTurn 90s linear infinite!important}
+/* header title pill glides when switching pages */
+#phone.lg-anim #logo#logo{transition:transform .46s cubic-bezier(.3,1.2,.4,1),background-color .3s ease,box-shadow .3s ease!important}
+#logoBtn{overflow:hidden;white-space:nowrap}
+/* log out: label then icon, centred on one line */
+.profpg .logout,.sheet .logout{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;line-height:1}
+.profpg .logout svg,.sheet .logout svg{width:18px!important;height:18px!important;flex:none;display:block;margin:0}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -2258,6 +2274,7 @@ cup:sv('<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10h1.5
 cart:sv('<path d="M3 4h2l2.5 11h10L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>'),
 in:sv('<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>'),
 bell:sv('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),globe:sv('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.700 3.700 5.700 3.700 9s-1.200 6.300-3.700 9c-2.500-2.700-3.700-5.700-3.700-9s1.200-6.300 3.700-9z"/>'),palette:sv('<path d="M12 3a9 9 0 1 0 0 18c1 0 1.600-.8 1.600-1.600 0-.5-.2-.9-.5-1.200-.3-.3-.5-.7-.5-1.200 0-.9.7-1.600 1.600-1.600H16a5 5 0 0 0 5-5c0-4.100-4-7.400-9-7.400z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="14.500" cy="7.500" r="1"/>'),
+logout:sv('<path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>'),
 piggy:sv('<path d="M19 11c0-3.3-3.1-6-7-6S5 7.7 5 11c0 2 1.1 3.700 2.8 4.800L8 19h3v-2h2v2h3l.5-3c1-.6 1.9-1.400 2.400-2.400H21v-3z"/><circle cx="15" cy="10" r=".8" fill="currentColor"/>'),
 check:sv('<path d="M5 12.5l4.500 4.500L19 7.5"/>'),
 x:sv('<path d="M6 6l12 12M18 6L6 18"/>'),
@@ -2718,7 +2735,7 @@ ${S.acctView?acctView():`
 
 `}
  </section>
-  <button class="alert stackban under kh" id="repBtn" title="Open report">${S.alert?'<i>!</i><p>ខែនេះលុយសល់តិចណាស់ ប្រឹងចាយតិចទៀតទៅ!</p><span class="bx" id="alX" role="button" aria-label="Dismiss tip">×</span>':`<i class="neu">${I.bars.replace('<svg','<svg width="12" height="12"')}</i><p>របាយការណ៍ចំណូលចំណាយ · Report</p>`}<span class="rchev">${I.chev}</span></button></div>
+  <button class="alert stackban under kh" id="repBtn" title="Open report">${S.alert?'<i>!</i><p>ខែនេះលុយសល់តិចណាស់ ប្រឹងចាយតិចទៀតទៅ!</p>':`<i class="neu">${I.bars.replace('<svg','<svg width="12" height="12"')}</i><p>របាយការណ៍ចំណូលចំណាយ · Report</p>`}<span class="rchev">${I.chev}</span></button></div>
  ${homeChart()}
  <section class="aisec sec"><div class="ch"><h2 class="kh" title="AI reminders">${I.spark.replace('<svg','<svg width="15" height="15"')}រំឮកពី AI</h2></div>
   <div class="chips kh hchips out">
@@ -2903,8 +2920,8 @@ function profHtml(){
  return `<div class="prof"><img decoding="async" class="pimg" src="avatar.jpg" alt=""><div class="pid"><b>Nhim Chanborey</b><small class="kh">អតិថិជន P Bank តាំងពីឆ្នាំ 2021 · <span class="pver">✓ បានផ្ទៀងផ្ទាត់</span></small></div></div>
  <section class="card pinfo">
   ${R('ឈ្មោះពេញ','NHIM CHANBOREY')}
-  ${R('ឈ្មោះជាខ្មែរ','<span class="kh">ញឹម ច័ន្ទបុរី</span>')}
-  ${R('ថ្ងៃខែឆ្នាំកំណើត','<span class="kh">12 មីនា 1996</span>')}
+  ${R('ឈ្មោះជាខ្មែរ','<span class="kh">ញឹម ចន្ទបុរី</span>')}
+  ${R('ថ្ងៃខែឆ្នាំកំណើត','<span class="kh">•• សីហា ••••</span>')}
   ${R('ភេទ','<span class="kh">ប្រុស</span>')}
   ${R('អត្តសញ្ញាណប័ណ្ណ','•••• •••• 3472 <small class="kh">ផុតកំណត់ 2031</small>')}
   ${R('លេខទូរសព្ទ','012 ••• 678')}
@@ -2913,7 +2930,7 @@ function profHtml(){
  </section>
  <p class="pnote kh">ព័ត៌មានគំរូសម្រាប់ការបង្ហាញប៉ុណ្ណោះ។ ដើម្បីកែប្រែ សូមទាក់ទងសាខា ឬជំនួយ។</p>
 `}
-function moreSheet(){openSheet(head('<span class="kh">គណនីរបស់ខ្ញុំ</span>')+profHtml()+more().replace(/^\s*<h2[^>]*>.*?<\/h2>/,'')+`<button class="btn ghost kh logout" id="logoutBtn">${I.left}ចាកចេញ</button>`);sheet.dataset.k='more'}
+function moreSheet(){openSheet(head('<span class="kh">គណនីរបស់ខ្ញុំ</span>')+profHtml()+more().replace(/^\s*<h2[^>]*>.*?<\/h2>/,'')+`<button class="btn ghost kh logout" id="logoutBtn">ចាកចេញ${I.logout}</button>`);sheet.dataset.k='more'}
 function logout(){closeSheet();let l=$('lockScr');if(!l){l=document.createElement('div');l.id='lockScr';l.className='lock';$('phone').appendChild(l)}
  l.innerHTML=`<div class="lk-in"><img decoding="async" src="avatar.jpg" alt=""><h3 class="kh">អ្នកបានចាកចេញហើយ</h3><p class="kh">សូមស្វាគមន៍ម្តងទៀត Nhim Chanborey</p><button class="btn kh" id="loginBtn">ចូលគណនីវិញ</button></div>`;
  requestAnimationFrame(()=>l.classList.add('on'))}
@@ -2930,16 +2947,16 @@ function more(){
 }
 /* sub-pages: avatar becomes a back button, logo shows the page name, QR/inbox pill hides */
 const PAGES={report:'របាយការណ៍',profile:'គណនីរបស់ខ្ញុំ'};
-function profPage(){const tr=[['>Appearance<','>រូបរាង<'],['>Hide balances<','>លាក់សមតុល្យ<'],['>Low-balance tips<','>ការជូនដំណឹងសមតុល្យទាប<'],['>Language<','>ភាសា<'],['Prototype with sample money. Nothing is really sent.','គំរូសាកល្បងប៉ុណ្ណោះ · មិនមានការផ្ទេរប្រាក់ពិតទេ។']];let m=more().replace(/^\s*<h2[^>]*>.*?<\/h2>/,'').replace(/<div class="seg">.*?<\/div>/,`<button class="thm" data-mode="${mode==='dark'?'light':'dark'}" aria-label="Switch theme">${mode==='dark'?I.sun:I.moon}</button>`);tr.forEach(([a,b])=>m=m.split(a).join(b));const ICS={'រូបរាង':'palette','លាក់សមតុល្យ':'eyeoff','ការជូនដំណឹងសមតុល្យទាប':'bell','ភាសា':'globe'};Object.entries(ICS).forEach(([t,ic])=>m=m.split('>'+t+'<').join('><i class="pric">'+I[ic]+'</i>'+t+'<'));m=m.replace(/<div class="row"><span>/g,'<div class="row"><span class="kh">');return `<div class="profpg">${profHtml().replace('<div class="prof">','<div class="prof phero">')}${m}<button class="btn ghost kh logout" id="logoutBtn">${I.left}ចាកចេញ</button></div>`}
+function profPage(){const tr=[['>Appearance<','>រូបរាង<'],['>Hide balances<','>លាក់សមតុល្យ<'],['>Low-balance tips<','>ការជូនដំណឹងសមតុល្យទាប<'],['>Language<','>ភាសា<'],['Prototype with sample money. Nothing is really sent.','គំរូសាកល្បងប៉ុណ្ណោះ · មិនមានការផ្ទេរប្រាក់ពិតទេ។']];let m=more().replace(/^\s*<h2[^>]*>.*?<\/h2>/,'').replace(/<div class="seg">.*?<\/div>/,`<button class="thm" data-mode="${mode==='dark'?'light':'dark'}" aria-label="Switch theme">${mode==='dark'?I.sun:I.moon}</button>`);tr.forEach(([a,b])=>m=m.split(a).join(b));const ICS={'រូបរាង':'palette','លាក់សមតុល្យ':'eyeoff','ការជូនដំណឹងសមតុល្យទាប':'bell','ភាសា':'globe'};Object.entries(ICS).forEach(([t,ic])=>m=m.split('>'+t+'<').join('><i class="pric">'+I[ic]+'</i>'+t+'<'));m=m.replace(/<div class="row"><span>/g,'<div class="row"><span class="kh">');return `<div class="profpg">${profHtml().replace('<div class="prof">','<div class="prof phero">')}${m}<button class="btn ghost kh logout" id="logoutBtn">ចាកចេញ${I.logout}</button></div>`}
 function subHead(){
  const ph=$('phone'),name=PAGES[S.tab],av=$('avatar'),lb=$('logoBtn');
  if(!av.querySelector('.avback'))av.insertAdjacentHTML('beforeend',`<span class="avback">${I.left}</span>`);
  if(!lb.querySelector('.lgsub'))lb.insertAdjacentHTML('afterbegin','<span class="lgmain"></span><span class="lgsub kh"></span>');
  if(!lb.dataset.wrapped){const t=[...lb.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t){lb.querySelector('.lgmain').textContent=t.textContent;t.remove()}lb.dataset.wrapped=1}
- const tp=$('topPill'),tf=$('topFlt'),_tr=tp.getBoundingClientRect(),r0=_tr.width,h0=_tr.height,br0=getComputedStyle(tp).borderRadius,was=ph.dataset.pg||'',isR=S.tab==='report',nowPg=PAGES[S.tab]?S.tab:'';ph.dataset.pg=nowPg;
+ const _lg=$('logo'),_lw0=_lg.getBoundingClientRect().width,tp=$('topPill'),tf=$('topFlt'),_tr=tp.getBoundingClientRect(),r0=_tr.width,h0=_tr.height,br0=getComputedStyle(tp).borderRadius,was=ph.dataset.pg||'',isR=S.tab==='report',nowPg=PAGES[S.tab]?S.tab:'';ph.dataset.pg=nowPg;if(was!==nowPg){ph.classList.add('lg-anim');clearTimeout(ph._lga);ph._lga=setTimeout(()=>ph.classList.remove('lg-anim'),560)}
  tf.innerHTML=`${I.filter}<span class="kh">${(S.range||6)===3?'៣':'៦'}ខែចុងក្រោយ</span>${I.chev}`;
  ph.classList.toggle('subpg',!!name);ph.classList.toggle('pg-report',isR);ph.classList.toggle('pg-profile',S.tab==='profile');
- if(was!==nowPg){const sc=window.__phScale||1,r1=tp.getBoundingClientRect().width;const h1=tp.getBoundingClientRect().height,br1=getComputedStyle(tp).borderRadius;tp.getAnimations().forEach(a=>a.cancel());if(r0&&r1&&(Math.abs(r1-r0)>1||Math.abs(h1-h0)>1))tp.animate([{width:r0/sc+'px',height:h0/sc+'px',borderRadius:br0},{width:r1/sc+'px',height:h1/sc+'px',borderRadius:br1}],{duration:460,easing:'cubic-bezier(.3,1.2,.4,1)'});tp.querySelectorAll(':scope>.ib,:scope>#topFlt,:scope>.gdiv').forEach(el=>{if(el.offsetParent)el.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:320,delay:90,easing:'ease-out',fill:'backwards'})})}
+ if(was!==nowPg){const sc=window.__phScale||1,r1=tp.getBoundingClientRect().width;const h1=tp.getBoundingClientRect().height,br1=getComputedStyle(tp).borderRadius;{ph.classList.add('lg-anim');requestAnimationFrame(()=>{const lw1=_lg.getBoundingClientRect().width;_lg.getAnimations().forEach(a=>{if(!(a instanceof CSSTransition)&&!(a instanceof CSSAnimation))a.cancel()});if(Math.abs(lw1-_lw0)>1){window.__lgW=lw1;window.profFly&&profFly();const la=_lg.animate([{width:_lw0/sc+'px'},{width:lw1/sc+'px'}],{duration:460,easing:'cubic-bezier(.3,1.2,.4,1)'});la.onfinish=()=>{window.__lgW=0;if(window.profFly)profFly()}}_lg.querySelectorAll('#logoBtn>*').forEach(el=>{if(el.offsetParent)el.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:300,delay:80,easing:'ease-out',fill:'backwards'})});clearTimeout(ph._lga);ph._lga=setTimeout(()=>ph.classList.remove('lg-anim'),520)});}tp.getAnimations().forEach(a=>{if(!(a instanceof CSSTransition)&&!(a instanceof CSSAnimation))a.cancel()});if(r0&&r1&&(Math.abs(r1-r0)>1||Math.abs(h1-h0)>1))tp.animate([{width:r0/sc+'px',height:h0/sc+'px',borderRadius:br0},{width:r1/sc+'px',height:h1/sc+'px',borderRadius:br1}],{duration:460,easing:'cubic-bezier(.3,1.2,.4,1)'});tp.querySelectorAll(':scope>.ib,:scope>#topFlt,:scope>.gdiv').forEach(el=>{if(el.offsetParent)el.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:320,delay:90,easing:'ease-out',fill:'backwards'})})}
  if(!isR&&$('fltDD'))fltDD(false);lb.querySelector('.lgsub').innerHTML=S.tab==='profile'?`<span class="lga">${name}</span><span class="lgb">Nhim Chanborey</span>`:(name||'');requestAnimationFrame(()=>window.profFly&&profFly(true));
  av.setAttribute('aria-label',name?'Back to Home':'Profile');lb.tabIndex=name?-1:0;
 }
@@ -3582,7 +3599,7 @@ function profFly(re){
  if(re||!PF||PF.img!==img||PF.anim){img.style.transform='none';const r=img.getBoundingClientRect();PF={anim:$('view').matches('.pg-in,.pg-back'),img,top0:r.top+sc.scrollTop*k,left:r.left-(new DOMMatrix(getComputedStyle($('view')).transform).m41||0)*k,w:r.width,_r:(()=>{const cy=(r.top+sc.scrollTop*k+r.height/2-ph.getBoundingClientRect().top)/k;ph.style.setProperty('--ringY',cy.toFixed(1)+'px');const rh=parseFloat(getComputedStyle($('repBg'),'::before').height)||0,he=img.closest('.phero'),hb=(he.getBoundingClientRect().bottom+sc.scrollTop*k-ph.getBoundingClientRect().top)/k;he.style.setProperty('margin-bottom',Math.max(18,Math.round(cy+rh*.34-hb))+'px','important')})(),txt:document.querySelectorAll('.profpg .phero .pid')}}
  const t=Math.min(1,Math.max(0,sc.scrollTop/150)),e=t*t*(3-2*t);
  ph.style.setProperty('--pp',e.toFixed(3));ph.classList.toggle('pdock',e>.5);
- ph.style.setProperty('--lgx','0px');const l0=lgo.getBoundingClientRect(),pr=ph.getBoundingClientRect(),dx=((pr.left+pr.width/2)-(l0.left+l0.width/2))/k;ph.style.setProperty('--lgx',(dx*(1-e)).toFixed(2)+'px');
+ const _lr=lgo.getBoundingClientRect(),_m=new DOMMatrix(getComputedStyle(lgo).transform).m41||0,pr=ph.getBoundingClientRect(),dx=((pr.left+pr.width/2)-(_lr.left-_m*k+(window.__lgW||_lr.width)/2))/k;ph.style.setProperty('--lgx',(dx*(1-e)).toFixed(2)+'px');
  const lg=lgo.getBoundingClientRect(),ts=30*k,tl=lg.left+6*k,tt=lg.top+(lg.height-ts)/2;
  const cur=PF.top0-sc.scrollTop*k,y=cur+(tt-cur)*e,x=PF.left+(tl-PF.left)*e,s=(PF.w+(ts-PF.w)*e)/PF.w;
  /* draw the flying photo in a layer outside the scroller so it never fights iOS scrolling */
