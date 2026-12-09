@@ -2226,6 +2226,7 @@ body:not(.dark) .promo:is([data-pi="1"],[data-pi="2"])::before{filter:invert(.7)
 #phone #actPill{bottom:15px!important}
 @media(max-width:500px){#phone #actPill{bottom:calc(14px + env(safe-area-inset-bottom))!important}}
 </style>
+<style>#topPill{overflow:hidden}#topPill>*{flex-shrink:0}</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -2935,10 +2936,10 @@ function subHead(){
  if(!av.querySelector('.avback'))av.insertAdjacentHTML('beforeend',`<span class="avback">${I.left}</span>`);
  if(!lb.querySelector('.lgsub'))lb.insertAdjacentHTML('afterbegin','<span class="lgmain"></span><span class="lgsub kh"></span>');
  if(!lb.dataset.wrapped){const t=[...lb.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(t){lb.querySelector('.lgmain').textContent=t.textContent;t.remove()}lb.dataset.wrapped=1}
- const tp=$('topPill'),tf=$('topFlt'),r0=tp.getBoundingClientRect().width,was=ph.dataset.pg||'',isR=S.tab==='report',nowPg=PAGES[S.tab]?S.tab:'';ph.dataset.pg=nowPg;
+ const tp=$('topPill'),tf=$('topFlt'),_tr=tp.getBoundingClientRect(),r0=_tr.width,h0=_tr.height,br0=getComputedStyle(tp).borderRadius,was=ph.dataset.pg||'',isR=S.tab==='report',nowPg=PAGES[S.tab]?S.tab:'';ph.dataset.pg=nowPg;
  tf.innerHTML=`${I.filter}<span class="kh">${(S.range||6)===3?'៣':'៦'}ខែចុងក្រោយ</span>${I.chev}`;
  ph.classList.toggle('subpg',!!name);ph.classList.toggle('pg-report',isR);ph.classList.toggle('pg-profile',S.tab==='profile');
- if(was!==nowPg){const sc=window.__phScale||1,r1=tp.getBoundingClientRect().width;if(r0&&r1&&Math.abs(r1-r0)>1)tp.animate([{width:r0/sc+'px'},{width:r1/sc+'px'}],{duration:420,easing:'cubic-bezier(.3,1.25,.4,1)'})}
+ if(was!==nowPg){const sc=window.__phScale||1,r1=tp.getBoundingClientRect().width;const h1=tp.getBoundingClientRect().height,br1=getComputedStyle(tp).borderRadius;tp.getAnimations().forEach(a=>a.cancel());if(r0&&r1&&(Math.abs(r1-r0)>1||Math.abs(h1-h0)>1))tp.animate([{width:r0/sc+'px',height:h0/sc+'px',borderRadius:br0},{width:r1/sc+'px',height:h1/sc+'px',borderRadius:br1}],{duration:460,easing:'cubic-bezier(.3,1.2,.4,1)'});tp.querySelectorAll(':scope>.ib,:scope>#topFlt,:scope>.gdiv').forEach(el=>{if(el.offsetParent)el.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:320,delay:90,easing:'ease-out',fill:'backwards'})})}
  if(!isR&&$('fltDD'))fltDD(false);lb.querySelector('.lgsub').innerHTML=S.tab==='profile'?`<span class="lga">${name}</span><span class="lgb">Nhim Chanborey</span>`:(name||'');requestAnimationFrame(()=>window.profFly&&profFly(true));
  av.setAttribute('aria-label',name?'Back to Home':'Profile');lb.tabIndex=name?-1:0;
 }
@@ -4057,7 +4058,7 @@ body.dark :is(#actPill,#topPill,#logo,#avatar).gs-fallback{background:linear-gra
 </style>
 <style>
 /* profile: QR button = twin of the back chevron (size + glass) */
-#phone.pg-profile #topPill{width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;justify-content:center}
+#phone.pg-profile #topPill#topPill{width:42px;height:42px;padding:0!important;border-radius:21px;justify-content:center}
 #phone.pg-profile #topPill #myQrBtn{width:42px!important;height:42px!important;padding:0!important}
 #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .1)!important;backdrop-filter:url(#pillGlass) saturate(1.4)!important;box-shadow:0 0 2px 1px rgba(0,0,0,.14) inset,0 0 10px 4px rgba(0,0,0,.07) inset,0 4px 16px rgba(17,17,26,.06),0 8px 24px rgba(17,17,26,.06)!important}
 body.dark #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .04)!important;box-shadow:0 0 2px 1px rgba(255,255,255,.35) inset,0 0 10px 4px rgba(255,255,255,.14) inset,0 8px 24px rgba(0,0,0,.4)!important}
