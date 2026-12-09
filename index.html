@@ -2085,6 +2085,13 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
  #view{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 }
 </style>
+<style>
+/* iPhone home-screen app: WebKit gives a short layout box in standalone; 100vh is the true full screen there */
+@media (display-mode: standalone) and (max-width:500px){
+ html,body{height:100vh!important;min-height:100vh!important}
+ #phone,.phone{bottom:auto!important;height:100vh!important}
+}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
