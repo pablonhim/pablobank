@@ -2179,7 +2179,7 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 #sheet.peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:none;background:linear-gradient(transparent,var(--bg));opacity:.0}
 </style>
 <style>
-.pfClone{position:absolute;left:0;top:0;z-index:30;border-radius:50%;object-fit:cover;pointer-events:none;transform-origin:0 0;will-change:transform;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.pfClone{position:absolute;z-index:30;border-radius:50%;object-fit:cover;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
 /* header avatar: no pop/scale while the shared photo is flying */
 #phone.subpg #avatar .avimg{transition:opacity .15s!important}
 </style>
@@ -3535,7 +3535,7 @@ function profFly(re){
  const ph=$('phone'),sc=$('scr'),img=document.querySelector('.profpg .phero .pimg');
  const lgo=$('logo');if(S.tab!=='profile'||!img){const o=$('pfFly');if(o)o.remove();ph.style.removeProperty('--pp');ph.classList.remove('pdock');ph.style.removeProperty('--lgx');PF=null;return}
  const k=window.__phScale||1;
- if(re||!PF||PF.img!==img||PF.anim){img.style.transform='none';const r=img.getBoundingClientRect();PF={anim:$('view').matches('.pg-in,.pg-back'),img,top0:r.top+sc.scrollTop*k,left:r.left,w:r.width,_r:(()=>{const cy=(r.top+sc.scrollTop*k+r.height/2-ph.getBoundingClientRect().top)/k;ph.style.setProperty('--ringY',cy.toFixed(1)+'px');const rh=parseFloat(getComputedStyle($('repBg'),'::before').height)||0,he=img.closest('.phero'),hb=(he.getBoundingClientRect().bottom+sc.scrollTop*k-ph.getBoundingClientRect().top)/k;he.style.setProperty('margin-bottom',Math.max(18,Math.round(cy+rh*.34-hb))+'px','important')})(),txt:document.querySelectorAll('.profpg .phero .pid')}}
+ if(re||!PF||PF.img!==img||PF.anim){img.style.transform='none';const r=img.getBoundingClientRect();PF={anim:$('view').matches('.pg-in,.pg-back'),img,top0:r.top+sc.scrollTop*k,left:r.left-(new DOMMatrix(getComputedStyle($('view')).transform).m41||0)*k,w:r.width,_r:(()=>{const cy=(r.top+sc.scrollTop*k+r.height/2-ph.getBoundingClientRect().top)/k;ph.style.setProperty('--ringY',cy.toFixed(1)+'px');const rh=parseFloat(getComputedStyle($('repBg'),'::before').height)||0,he=img.closest('.phero'),hb=(he.getBoundingClientRect().bottom+sc.scrollTop*k-ph.getBoundingClientRect().top)/k;he.style.setProperty('margin-bottom',Math.max(18,Math.round(cy+rh*.34-hb))+'px','important')})(),txt:document.querySelectorAll('.profpg .phero .pid')}}
  const t=Math.min(1,Math.max(0,sc.scrollTop/150)),e=t*t*(3-2*t);
  ph.style.setProperty('--pp',e.toFixed(3));ph.classList.toggle('pdock',e>.5);
  ph.style.setProperty('--lgx','0px');const l0=lgo.getBoundingClientRect(),pr=ph.getBoundingClientRect(),dx=((pr.left+pr.width/2)-(l0.left+l0.width/2))/k;ph.style.setProperty('--lgx',(dx*(1-e)).toFixed(2)+'px');
@@ -3600,27 +3600,18 @@ function svcPeek(on){
  addEventListener('visibilitychange',()=>{if(!document.hidden&&mqEl&&!mqRaf){mqLast=performance.now();mqRaf=requestAnimationFrame(mqTick)}});
 })();
 
-/* shared-element: header avatar <-> big profile photo (transform/opacity only) */
+/* profile photo: grows in place when the page opens, shrinks away in place on back (transform/opacity only) */
 const PFX_E='cubic-bezier(.32,.72,.2,1)';
 function profOpenFx(){
- const a=document.querySelector('#avatar .avimg'),ph=$('phone');if(!a)return()=>{};
- const k=window.__phScale||1,pr=ph.getBoundingClientRect(),ar=a.getBoundingClientRect();
- const A={x:(ar.left-pr.left)/k,y:(ar.top-pr.top)/k,w:ar.width/k};
- return()=>requestAnimationFrame(()=>{profFly(true);const ov=$('pfFly');if(!ov)return;
-  ov.style.animation='none';const W=ov.offsetWidth,img=document.querySelector('.profpg .phero .pimg');if(!img||!W)return;
-  const ir=img.getBoundingClientRect(),ex=(pr.width/k-W)/2,ey=(ir.top-pr.top)/k;
-  const an=ov.animate([{transform:`translate3d(${A.x}px,${A.y}px,0) scale(${A.w/W})`},{transform:`translate3d(${ex}px,${ey}px,0) scale(1)`}],{duration:520,easing:PFX_E});
-  an.onfinish=()=>profFly(true)});
+ return()=>requestAnimationFrame(()=>{profFly(true);const ov=$('pfFly');if(!ov)return;ov.style.animation='none';const im=ov.querySelector('img');if(!im)return;
+  im.animate([{transform:'scale(.15)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.75},{transform:'scale(1)',opacity:1}],{duration:560,delay:120,easing:PFX_E,fill:'backwards'})});
 }
 function profCloseFx(){
  const ov=$('pfFly'),ph=$('phone');if(!ov)return null;
  const k=window.__phScale||1,pr=ph.getBoundingClientRect(),im=ov.querySelector('img'),r=(im||ov).getBoundingClientRect();
- const c=document.createElement('img');c.src=(im||ov).src||'avatar.jpg';c.className='pfClone';const W=r.width/k;
- c.style.cssText=`width:${W}px;height:${W}px;transform:translate3d(${(r.left-pr.left)/k}px,${(r.top-pr.top)/k}px,0)`;ph.appendChild(c);
- return()=>requestAnimationFrame(()=>{const a=document.querySelector('#avatar .avimg');if(!a){c.remove();return}
-  a.style.visibility='hidden';a.style.transition='none';a.style.transform='none';a.style.opacity='1';const ar=a.getBoundingClientRect();
-  const an=c.animate([{transform:c.style.transform},{transform:`translate3d(${(ar.left-pr.left)/k}px,${(ar.top-pr.top)/k}px,0) scale(${ar.width/k/W})`}],{duration:460,easing:PFX_E,fill:'forwards'});
-  an.onfinish=()=>{a.style.visibility='';a.style.transform='';a.style.opacity='';c.remove();requestAnimationFrame(()=>a.style.transition='')}});
+ const c=document.createElement('img');c.src=(im&&im.src)||'avatar.jpg';c.className='pfClone';const W=r.width/k;
+ c.style.cssText=`width:${W}px;height:${W}px;left:${(r.left-pr.left)/k}px;top:${(r.top-pr.top)/k}px`;ph.appendChild(c);
+ return()=>{const an=c.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.15)',opacity:0}],{duration:340,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});an.onfinish=()=>c.remove()};
 }
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
