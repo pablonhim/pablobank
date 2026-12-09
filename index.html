@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* phones: show the whole UI ~10% larger (lays out at a slightly narrower width, then scales up) */
-(function(){var w=Math.min(screen.width,screen.height);if(w>500||!('ontouchstart' in window))return;var z=1.1;document.querySelector('meta[name=viewport]').setAttribute('content','width='+Math.round(w/z)+',initial-scale='+z+',maximum-scale='+z+',user-scalable=no,viewport-fit=cover')})();</script>
+(function(){var w=Math.min(screen.width,screen.height);if(w>500||w<380||!('ontouchstart' in window))return;var z=1.1;document.querySelector('meta[name=viewport]').setAttribute('content','width='+Math.round(w/z)+',initial-scale='+z+',maximum-scale='+z+',user-scalable=no,viewport-fit=cover')})();</script>
 <meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #1fcf78;outline-offse
 .note b{display:block;color:var(--ink);font-size:22px;line-height:1.15;margin-bottom:8px}
 .note ul{padding-left:18px;margin:10px 0}
 .phone{position:relative;width:390px;height:min(844px,calc(100vh - 48px));min-height:640px;background:var(--bg);border-radius:46px;overflow:hidden;box-shadow:0 0 0 3px #1c1c1f,0 20px 60px rgba(20,30,60,.16);transition:background .3s}
-@media(max-width:500px){.stage{padding:0}.phone{width:100vw;height:100vh;height:100dvh;min-height:0;border-radius:0;box-shadow:none}}
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){.stage{padding:0}.phone{width:100vw;height:100vh;height:100dvh;min-height:0;border-radius:0;box-shadow:none}}
 .scr{position:absolute;inset:0;overflow-y:auto;padding:18px 18px 120px;scrollbar-width:none}
 .scr::-webkit-scrollbar{display:none}
 .top{display:flex;align-items:center;justify-content:space-between;padding:22px 2px 18px}
@@ -774,7 +774,7 @@ body.dark .sheet.glassy .rev,body.dark .sheet.glassy .amt,body.dark .sheet.glass
 <style>.grp{font-size:12.5px;font-weight:600;color:var(--mute);margin:16px 2px 8px}.grp:first-of-type{margin-top:4px}.gempty{margin:0 2px 6px;padding:12px;border:1px dashed rgba(127,127,127,.3);border-radius:12px;text-align:center}</style>
 <style>@keyframes jig2{0%,100%{transform:rotate(-.6deg) translateY(0)}25%{transform:rotate(.2deg) translateY(-.4px)}50%{transform:rotate(.6deg) translateY(0)}75%{transform:rotate(-.2deg) translateY(.4px)}}.jig{animation:jig2 .9s cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--d,0s)}</style>
 <style>@keyframes jig3{0%,100%{transform:rotate(-1.3deg) translateY(0)}25%{transform:rotate(.4deg) translateY(-.8px)}50%{transform:rotate(1.3deg) translateY(0)}75%{transform:rotate(-.4deg) translateY(.8px)}}.jig{animation:jig3 .52s cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--d,0s)}</style>
-<style>@media(min-width:501px){.phone{width:430px;height:min(932px,calc(100vh - 32px));border-radius:46px}.stage{padding:16px}}</style>
+<style>@media (min-width:501px) and (pointer:fine),(min-width:1101px){.phone{width:430px;height:min(932px,calc(100vh - 32px));border-radius:46px}.stage{padding:16px}}</style>
 <style>.aisec{margin-top:16px}.hchips.out{margin:0 -16px;padding:2px 16px 4px;scroll-padding-inline:16px}.hchips.out .chip,body.dark .hchips.out .chip{flex:none;border-radius:999px;padding:7px 14px;background:var(--card)!important;box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}.hchips.out .chip:last-child{margin-right:16px}</style>
 <style>.aisec.sec{margin-top:18px}.aisec .ch{margin:0 2px 8px}.aisec h2{font-size:15px}</style>
 <style>
@@ -1563,7 +1563,7 @@ body.dark #phone .qrfab.gs-fallback{background:hsl(0 0% 100% / .05)!important;bo
 
 <style>
 /* fixed iPhone 15 Pro Max frame (430×932), scaled to fit the window */
-@media(min-width:501px){
+@media (min-width:501px) and (pointer:fine),(min-width:1101px){
  html,body{height:100%;overflow:hidden}
  .stage{height:100vh;min-height:0!important;padding:0!important;overflow:hidden}
  .phone{width:430px!important;height:932px!important;min-height:0!important;flex:none;transform:scale(var(--ps,1));transform-origin:center center}
@@ -2053,7 +2053,7 @@ body.dark :is(#logo,#topPill).gs-fallback{background:hsl(240 4% 14% / .7)!import
 </style>
 <style>
 /* real-phone / installed app: respect the notch and home bar */
-@media(max-width:500px){
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){
  #phone #actPill{bottom:calc(13px + env(safe-area-inset-bottom))!important}
  #sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
 }
@@ -2070,14 +2070,14 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
 /* native feel: header + action pill never move; only the content bounces */
 #phone>.top{position:absolute!important;top:calc(2px + env(safe-area-inset-top))!important;left:0;right:0;margin:0!important;z-index:8}
 #scr{padding-top:calc(74px + env(safe-area-inset-top))!important}
-@media(max-width:500px){
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){
  html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
  .stage{height:100%}
 }
 </style>
 <style>
 /* phone screens: app fills the whole screen edge to edge, incl. under the home bar */
-@media(max-width:500px){
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){
  html,body{background:#141414}
  body:not(.dark),body:not(.dark) html{background:#f3f3f4}
  #phone,.phone{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;border-radius:0!important;transform:none!important}
@@ -2087,7 +2087,7 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
 <style>
 /* iPhone home-screen app: draw behind the clock/battery AND reach the bottom edge.
    iOS makes the layout box one status-bar shorter here, so grow the page by that much and pin the app to it. */
-@media (display-mode: standalone) and (max-width:500px){
+@media (display-mode: standalone) and (max-width:500px),(display-mode: standalone) and (pointer:coarse) and (max-width:1100px){
  html{position:static!important;inset:auto!important;width:100%!important;height:calc(100% + env(safe-area-inset-top))!important;min-height:calc(100% + env(safe-area-inset-top))!important;overflow:hidden!important;overscroll-behavior:none}
  body{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;margin:0;overflow:hidden!important;overscroll-behavior:none}
  .stage{height:100%!important}
@@ -2134,7 +2134,7 @@ body:not(.dark) .pins>[data-psv],body:not(.dark) .pins>button{box-shadow:none!im
 /* light mode: soft grey app background so white cards stand out */
 body:not(.dark){--bg:#eef0f3;--soft:#e6e8ec;--line:#e1e3e8}
 body:not(.dark) .phone,body:not(.dark) #phone{background:var(--bg)}
-@media(max-width:500px){html:has(body:not(.dark)),body:not(.dark){background:#eef0f3!important}}
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){html:has(body:not(.dark)),body:not(.dark){background:#eef0f3!important}}
 </style>
 <style>
 /* floating glass buttons: lighter shadow, thinner rim */
@@ -2224,7 +2224,7 @@ body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.p
 body:not(.dark) .promo:is([data-pi="1"],[data-pi="2"])::before{filter:invert(.7)!important}
 /* action pill sits a little lower */
 #phone #actPill{bottom:13px!important}
-@media(max-width:500px){#phone #actPill{bottom:max(10px,calc(env(safe-area-inset-bottom) - 6px))!important}}
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){#phone #actPill{bottom:max(10px,calc(env(safe-area-inset-bottom) - 6px))!important}}
 </style>
 <style>#topPill{overflow:hidden}#topPill>*{flex-shrink:0}</style>
 <style>
@@ -2242,6 +2242,16 @@ body:not(.dark) .promo::before{opacity:.5!important}
 /* log out: label then icon, centred on one line */
 .profpg .logout,.sheet .logout{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;line-height:1}
 .profpg .logout svg,.sheet .logout svg{width:18px!important;height:18px!important;flex:none;display:block;margin:0}
+</style>
+<style>
+/* foldables / tablets (touch, wide): full screen, content in a comfortable centred column */
+@media (pointer:coarse) and (min-width:600px) and (max-width:1100px){
+ #view{max-width:680px;margin-left:auto!important;margin-right:auto!important}
+ #phone>.top.top{left:0;right:0;margin:0 auto!important;max-width:712px}
+ #phone .sheet,#phone #ai{left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important;max-width:640px}
+ #repBg::before,#phone.pg-profile #repBg::before{width:min(126%,860px)!important}
+ .bmrowh.scroll .tile{flex-basis:calc((100% - 40px)/6)!important}
+}
 </style>
 <script>
 {
@@ -3491,7 +3501,7 @@ function hub(on){const ph=$('phone');ph.classList.toggle('hubon',on);$('fab').se
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('phone').classList.contains('hubon'))hub(false)});
 
 /* scale the phone proportionally with the window (never larger than real size) */
-(()=>{const ph=$('phone');const fit=()=>{if(innerWidth<=500){ph.style.removeProperty('--ps');window.__phScale=1;return}
+(()=>{const ph=$('phone');const fit=()=>{if(innerWidth<=500||(matchMedia('(pointer:coarse)').matches&&innerWidth<=1100)){ph.style.removeProperty('--ps');window.__phScale=1;return}
  const sc=Math.min(1,(innerHeight-32)/932,(innerWidth-32)/430);ph.style.setProperty('--ps',sc);window.__phScale=sc};
  addEventListener('resize',fit);fit()})();
 
