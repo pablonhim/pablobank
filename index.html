@@ -3435,7 +3435,7 @@ function profFly(re){
  const ph=$('phone'),sc=$('scr'),img=document.querySelector('.profpg .phero .pimg');
  const lgo=$('logo');if(S.tab!=='profile'||!img){ph.style.removeProperty('--pp');ph.classList.remove('pdock');ph.style.removeProperty('--lgx');PF=null;return}
  const k=window.__phScale||1;
- if(re||!PF||PF.img!==img||PF.anim){img.style.transform='none';const r=img.getBoundingClientRect();PF={anim:$('view').matches('.pg-in,.pg-back'),img,top0:r.top+sc.scrollTop*k,left:r.left,w:r.width,_r:ph.style.setProperty('--ringY',((r.top+sc.scrollTop*k+r.height/2-ph.getBoundingClientRect().top)/k).toFixed(1)+'px'),txt:document.querySelectorAll('.profpg .phero .pid')}}
+ if(re||!PF||PF.img!==img||PF.anim){img.style.transform='none';const r=img.getBoundingClientRect();PF={anim:$('view').matches('.pg-in,.pg-back'),img,top0:r.top+sc.scrollTop*k,left:r.left,w:r.width,_r:(()=>{const cy=(r.top+sc.scrollTop*k+r.height/2-ph.getBoundingClientRect().top)/k;ph.style.setProperty('--ringY',cy.toFixed(1)+'px');const rh=parseFloat(getComputedStyle($('repBg'),'::before').height)||0,he=img.closest('.phero'),hb=(he.getBoundingClientRect().bottom+sc.scrollTop*k-ph.getBoundingClientRect().top)/k;he.style.setProperty('margin-bottom',Math.max(18,Math.round(cy+rh/2-hb-14))+'px','important')})(),txt:document.querySelectorAll('.profpg .phero .pid')}}
  const t=Math.min(1,Math.max(0,sc.scrollTop/150)),e=t*t*(3-2*t);
  ph.style.setProperty('--pp',e.toFixed(3));ph.classList.toggle('pdock',e>.5);
  ph.style.setProperty('--lgx','0px');const l0=lgo.getBoundingClientRect(),pr=ph.getBoundingClientRect(),dx=((pr.left+pr.width/2)-(l0.left+l0.width/2))/k;ph.style.setProperty('--lgx',(dx*(1-e)).toFixed(2)+'px');
