@@ -2145,6 +2145,12 @@ body:not(.dark) .phone,body:not(.dark) #phone{background:var(--bg)}
 body.dark #phone :is(#actPill,#topPill,#logo,#avatar):is(.gs-svg,.gs-fallback){box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -6px rgba(0,0,0,.35)!important}
 #phone.pg-profile:not(.pdock) #logo{box-shadow:none!important}
 </style>
+<style>
+/* profile: hero never blocks the header buttons; QR twin uses the thin rim too */
+.profpg .phero{pointer-events:none}
+#phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),#phone.pg-profile #avatar:is(.gs-svg,.gs-fallback){box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.75),0 4px 14px -4px rgba(17,17,26,.1)!important}
+body.dark #phone.pg-profile #topPill:is(.gs-svg,.gs-fallback),body.dark #phone.pg-profile #avatar:is(.gs-svg,.gs-fallback){box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -6px rgba(0,0,0,.35)!important}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
