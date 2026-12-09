@@ -2085,10 +2085,6 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
  #view{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 }
 </style>
-<style>
-/* installed iPhone app: iOS reports a short screen height; use the real screen height */
-@media(max-width:500px){html.standalone #phone{bottom:auto!important;height:var(--apph,100%)!important}}
-</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -3455,7 +3451,6 @@ window.profFly=profFly;
 function placePromo(){document.querySelectorAll('.promo').forEach(c=>{const t=c.querySelector('.pmtx'),x=c.querySelector('.pmx'),ic=c.querySelector('.pmic');if(!t||!x||!ic)return;const k=window.__phScale||1,cr=c.getBoundingClientRect();let r=0;t.querySelectorAll(':scope>*').forEach(e=>{const g=document.createRange();g.selectNodeContents(e);const b=e.tagName==='BUTTON'?e.getBoundingClientRect():g.getBoundingClientRect();r=Math.max(r,b.right)});const mid=((r+x.getBoundingClientRect().left)/2-cr.left)/k;c.style.setProperty('--pmx',(mid-ic.offsetWidth/2)+'px')})}
 new MutationObserver(()=>requestAnimationFrame(placePromo)).observe(document.getElementById('phone'),{childList:true,subtree:true});
 (()=>{const ph=document.getElementById('phone'),t=document.querySelector('#scr>.top');if(ph&&t)ph.insertBefore(t,document.getElementById('scr').nextSibling)})();
-(()=>{const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(!sa)return;document.documentElement.classList.add('standalone');const set=()=>document.documentElement.style.setProperty('--apph',Math.max(innerHeight,screen.height)+'px');set();addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,300))})();
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
 const phRect=el=>{const p=$('phone').getBoundingClientRect(),r=el.getBoundingClientRect(),k=window.__phScale||1;return {l:(r.left-p.left)/k,t:(r.top-p.top)/k,w:r.width/k,h:r.height/k}};
