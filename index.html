@@ -2127,6 +2127,12 @@ body.dark .dc::after{border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0
 /* light mode: balance-card shortcuts get a fine border instead of a shadow */
 body:not(.dark) .pins>[data-psv],body:not(.dark) .pins>button{box-shadow:none!important;border:1px solid rgba(17,18,20,.12)!important}
 </style>
+<style>
+/* sheet open/close: fade the grey in and out instead of snapping */
+#scr,#view,#phone>.top,#phone>.fab,#phone>.qb,#avatar,#logo{transition:filter .4s ease,opacity .4s ease}
+#phone #actPill{transition:opacity .4s ease,transform .45s cubic-bezier(.4,0,.2,1),filter .4s ease}
+#phone:has(>.sheet.on)>.top{opacity:.4;filter:grayscale(1)}
+</style>
 <script>
 {
 const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
