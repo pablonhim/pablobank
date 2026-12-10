@@ -4107,5 +4107,44 @@ body.dark :is(#actPill,#topPill,#logo,#avatar).gs-fallback{background:linear-gra
 #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .1)!important;backdrop-filter:url(#pillGlass) saturate(1.4)!important;box-shadow:0 0 2px 1px rgba(0,0,0,.14) inset,0 0 10px 4px rgba(0,0,0,.07) inset,0 4px 16px rgba(17,17,26,.06),0 8px 24px rgba(17,17,26,.06)!important}
 body.dark #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .04)!important;box-shadow:0 0 2px 1px rgba(255,255,255,.35) inset,0 0 10px 4px rgba(255,255,255,.14) inset,0 8px 24px rgba(0,0,0,.4)!important}
 </style>
+<script>
+/* showcase hook: index.html?shot=home|light|transfer|ai|reminders|report[&anim=1] */
+(()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;const anim=q.get('anim')==='1';
+ const H=document.documentElement;H.classList.add('shot','shot-'+shot);if(anim)H.classList.add('anim');
+ const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=sel=>{const e=document.querySelector(sel);if(e)e.click();return e};
+ const drawIn=()=>{const v=$('view');v.classList.add('chart-in');clearTimeout(v._ci);v._ci=setTimeout(()=>v.classList.remove('chart-in'),1700)};
+ const rerender=()=>{render();drawIn()};
+ const setMode=m=>{const b=document.createElement('button');b.dataset.mode=m;b.style.display='none';document.body.appendChild(b);b.click();b.remove()};
+ const flip=()=>{H.classList.add('thflip');document.body.classList.toggle('dark');setTimeout(()=>H.classList.remove('thflip'),900)};
+ addEventListener('load',async()=>{await wait(700);
+  if(shot==='light'){setMode('light')}
+  if(shot==='report'){tap('#repBtn');await wait(400);drawIn()}
+  if(shot==='transfer'){tap('#actPill [data-act="send"]')}
+  if(shot==='reminders'){tap('#actPill [data-act="ai"]')}
+  if(shot==='ai'){tap('#actPill [data-act="ai"]');await wait(1300);tap('#ai .sg:nth-of-type(2)')||tap('#ai .sg')}
+  if(!anim)return;
+  const loop=async(fn,gap)=>{for(;;){await fn();await wait(gap)}};
+  if(shot==='home')loop(async()=>{rerender();await wait(2600);const t=document.querySelector('.bmrowh .tile');if(t){t.classList.add('tapfx');await wait(500);t.classList.remove('tapfx')}},3400);
+  if(shot==='light')loop(async()=>{await wait(3600);flip()},0);
+  if(shot==='report')loop(async()=>{rerender()},4800);
+  if(shot==='transfer'){let n=0;loop(async()=>{if(!$('sheet').classList.contains('on'))tap('#actPill [data-act="'+(n++%2?'qr':'send')+'"]');await wait(3600);closeSheet()},1600)}
+  if(shot==='reminders')loop(async()=>{await wait(4200);closeAI();await wait(1300);tap('#actPill [data-act="ai"]')},200);
+  if(shot==='ai')loop(async()=>{await wait(7000);closeAI();await wait(1300);tap('#actPill [data-act="ai"]');await wait(1300);tap('#ai .sg:nth-of-type(2)')||tap('#ai .sg')},100);
+ });
+})();
+</script>
+<style>
+/* showcase frames: room for a fake iPhone status bar + home bar */
+html.shot #phone>.top{top:50px!important}
+html.shot #scr{padding-top:124px!important}
+html.shot #phone #actPill{bottom:28px!important}
+html.shot ::-webkit-scrollbar{display:none}
+html.thflip *,html.thflip *::before,html.thflip *::after{transition:background-color .8s ease,color .8s ease,border-color .8s ease,fill .8s ease,stroke .8s ease,box-shadow .8s ease!important}
+.bmrowh .tile.tapfx{transform:scale(.93);transition:transform .18s ease}
+.bmrowh .tile{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+html.shot.anim .hchips>*{animation:chipPulse 2.6s ease-in-out infinite}
+html.shot.anim .hchips>*:nth-child(2n){animation-delay:1.3s}
+@keyframes chipPulse{0%,100%{transform:none}50%{transform:scale(1.05);box-shadow:0 0 0 1px rgba(31,207,120,.45),0 0 18px rgba(31,207,120,.25)}}
+</style>
 </body>
 </html>
