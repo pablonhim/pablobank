@@ -4119,7 +4119,7 @@ body.dark #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .04)!impo
  const goTo=async(el,ms=480)=>{const[x,y]=ctr(el);show(true);put(x,y,ms);await wait(ms)};
  const tap=async(sel,hold=0)=>{const el=typeof sel==='string'?Q(sel):sel;if(!el)return null;await goTo(el);F.classList.add('down');await wait(120+hold);F.classList.remove('down');F.classList.add('tap');setTimeout(()=>F.classList.remove('tap'),500);el.click();return el};
  const trail=(x,y)=>{const d=document.createElement('i');d.className='fxt';d.style.transform=`translate3d(${x}px,${y}px,0)`;document.body.appendChild(d);setTimeout(()=>d.remove(),520)};
- const swipe=async(x1,y1,x2,y2,ms,step)=>{show(true);put(x1,y1,380);await wait(390);F.classList.add('down');let lt=0;const t0=performance.now();
+ const swipe=async(x1,y1,x2,y2,ms,step)=>{show(true);if(!F.classList.contains('down')){put(x1,y1,380);await wait(390)}F.classList.add('down');let lt=0;const t0=performance.now();
   await new Promise(res=>{const f=n=>{const t=Math.min(1,(n-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,x=x1+(x2-x1)*e,y=y1+(y2-y1)*e;put(x,y,0);if(n-lt>34){trail(x,y);lt=n}step&&step(e,x,y);t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});F.classList.remove('down')};
  const scrollBy=async(box,dy,ms=950)=>{const s0=box.scrollTop,d=Math.max(-s0,Math.min(dy,box.scrollHeight-box.clientHeight-s0)),len=Math.min(300,Math.abs(d)*.6+60)*Math.sign(d||1);await swipe(300,600+len/2,300,600-len/2,ms,e=>{box.scrollTop=s0+d*e})};
  const typeIn=async(el,txt)=>{for(const ch of txt){el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await wait(140)}};
@@ -4135,13 +4135,12 @@ body.dark #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .04)!impo
    const amt=$('amtIn');if(amt){await tap(amt);await typeIn(amt,'5');await wait(400);await tap('#toRev');await wait(1300);const ok=[...document.querySelectorAll('#sheet .btn:not(.ghost)')].pop();if(ok){await tap(ok,350);await wait(2000)}}
    closeSheet();show(false);await wait(1400)},
   async ai(){await tap('#actPill [data-act="ai"]');await wait(1500);await tap('#ai .sg:nth-of-type(3)')||await tap('#ai .sg');await wait(4600);await tap('#approve');await wait(2600);await tap('#aiX');show(false);await wait(1600)},
-  async profile(){await tap('#avatar');await wait(1600);const sc=$('scr');await scrollBy(sc,230,1100);await wait(500);
-   const t=Q('.thm');if(t){await scrollBy(sc,t.getBoundingClientRect().top-560,900);await wait(300);await tap('.thm');await wait(1800);await tap('.thm');await wait(1300)}
-   await scrollBy(sc,-sc.scrollTop,1000);await wait(400);await tap('#avatar');show(false);await wait(1500)},
+  async profile(){await tap('#avatar');await wait(1500);for(let i=0;i<2;i++){await tap('.thm');await wait(2000)}await tap('#avatar');show(false);await wait(1500)},
   async card(){await tap('.pins [data-psv="crd"]');await wait(1400);const sh=$('sheet'),w=$('limWake');
    if(w){await scrollBy(sh,w.getBoundingClientRect().top-430,900);await wait(400);const hd=Q('#sheet .wake-slider__handle');
     if(hd){const[x,y]=ctr(hd),tr=Q('#sheet .wake-slider__track').getBoundingClientRect();await goTo(hd);ptr(hd,'pointerdown',x,y);
-     await swipe(x,y,tr.left+tr.width*.82,y,1100,(e,px)=>{ptr(hd,'pointermove',px,y);ptr(window,'pointermove',px,y)});ptr(hd,'pointerup',tr.left+tr.width*.82,y);ptr(window,'pointerup',tr.left+tr.width*.82,y)}}
+     let cx=x;for(const[to,ms]of[[.9,520],[.35,420],[.95,380],[.55,460],[.7,400]]){const tx=tr.left+tr.width*to,sx=cx;await swipe(sx,y,tx,y,ms,(e,px)=>{const j=px+Math.sin(e*Math.PI*5)*9,jy=y+Math.sin(e*Math.PI*7)*4;ptr(hd,'pointermove',j,jy);ptr(window,'pointermove',j,jy)});cx=tx}
+     ptr(hd,'pointerup',cx,y);ptr(window,'pointerup',cx,y)}}
    await wait(600);if($('frzSw')){await tap('#frzSw');await wait(1500);await tap('#frzSw');await wait(900)}if($('intSw')){await tap('#intSw');await wait(900);await tap('#intSw');await wait(600)}
    await tap('#sheet [data-close]');show(false);await wait(1500)},
   async report(){await tap('#repBtn');await wait(1500);for(const m of [2,4,5]){await tap(`#view .lchart [data-m="${m}"]`);await wait(1000)}

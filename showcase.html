@@ -9,20 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;600&family=Kantumruy+Pro:wght@500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:radial-gradient(120vw 80vh at 50% -20%,rgba(31,207,120,.08),transparent 60%),#16171a;color:#f1f2f4;font-family:"Kantumruy Pro","Google Sans",system-ui,sans-serif}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#e8e9ec;color:#1c1e21;font-family:"Kantumruy Pro","Google Sans",system-ui,sans-serif}
 .wrap{position:fixed;inset:0;display:grid;place-items:center}
 /* designed at 1500 x 1640, scaled to fill the window */
-.board{position:absolute;left:50%;top:50%;width:1500px;height:1640px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);place-items:center;transform-origin:50% 50%}
-.cell{display:flex;flex-direction:column;align-items:center;gap:24px}
-.dev{position:relative;width:322px;height:672px;border-radius:58px;padding:11px;background:linear-gradient(145deg,#3a3c41,#1d1e21 40%,#2b2c30);box-shadow:0 0 0 1.5px #0b0b0c,inset 0 2px 0 1.5px rgba(255,255,255,.08),0 40px 80px -30px rgba(0,0,0,.75),0 18px 40px -20px rgba(0,0,0,.55)}
-.scr{position:relative;width:300px;height:650px;border-radius:47px;overflow:hidden;background:#141414}
-.scr iframe{position:absolute;left:0;top:0;width:430px;height:932px;border:0;transform:scale(.69767);transform-origin:0 0;pointer-events:none}
-.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:88px;height:26px;border-radius:20px;background:#000;z-index:3}
-.sbar{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0 34px;font:600 14px "Google Sans",sans-serif;color:#fff;pointer-events:none;mix-blend-mode:difference}
+.board{position:absolute;left:50%;top:50%;width:1290px;height:1760px;gap:36px 28px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);place-items:center;transform-origin:50% 50%}
+.cell{display:flex;flex-direction:column;align-items:center;gap:16px}
+.dev{position:relative;width:370px;height:792px;border-radius:60px;padding:5px;background:#1b1c1f;box-shadow:0 0 0 1px #3a3c40,inset 0 0 0 1px rgba(255,255,255,.1),0 30px 60px -28px rgba(0,0,0,.4),0 10px 24px -14px rgba(0,0,0,.25)}
+.scr{position:relative;width:360px;height:782px;border-radius:55px;overflow:hidden;background:#141414}
+.scr iframe{position:absolute;left:0;top:0;width:430px;height:932px;border:0;transform:scale(.83721);transform-origin:0 0;pointer-events:none}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:104px;height:30px;border-radius:20px;background:#000;z-index:3}
+.sbar{position:absolute;left:0;right:0;top:0;height:54px;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:4px 36px 0 40px;font:600 16px "Google Sans",sans-serif;color:#fff;pointer-events:none;mix-blend-mode:difference}
 .sbar svg{height:11px;width:auto;display:block}.sbar .ri{display:flex;gap:5px;align-items:center}
-.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:112px;height:4px;border-radius:3px;background:#fff;z-index:3;mix-blend-mode:difference}
-.cap{font-size:23px;font-weight:600;line-height:1.45;text-align:center;max-width:460px;color:#eef0f2;white-space:nowrap}
-.ui{position:fixed;right:16px;bottom:16px;z-index:5;appearance:none;border:0;border-radius:999px;padding:9px 16px;font:500 13px "Google Sans",sans-serif;color:#d6d9de;background:rgba(40,42,46,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);cursor:pointer;transition:opacity .3s}
+.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:132px;height:5px;border-radius:3px;background:#fff;z-index:3;mix-blend-mode:difference}
+.cap{font-size:23px;font-weight:600;line-height:1.45;text-align:center;max-width:460px;color:#1c1e21;white-space:nowrap}
+.ui{position:fixed;right:16px;bottom:16px;z-index:5;appearance:none;border:0;border-radius:999px;padding:9px 16px;font:500 13px "Google Sans",sans-serif;color:#3a3d42;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);cursor:pointer;transition:opacity .3s}
 body.clean .ui{opacity:0}
 body.clean .ui:hover{opacity:.6}
 </style>
@@ -36,7 +36,7 @@ const sig='<svg viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1
 const wifi='<svg viewBox="0 0 16 11"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3C13.5 1.5 10.9.4 8 .4S2.5 1.5.5 3.4l1.2 1.3C3.4 3.1 5.6 2.2 8 2.2zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.3C11.6 4.7 9.9 4 8 4s-3.6.7-4.9 1.9l1.2 1.3c1-.9 2.3-1.4 3.7-1.4zM8 9.4l1.8-1.9a2.6 2.6 0 0 0-3.6 0z" fill="currentColor"/></svg>';
 const bat='<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.5" y="2.5" width="16" height="7" rx="2" fill="currentColor"/><path d="M24.5 4v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="currentColor" opacity=".45"/></svg>';
 document.getElementById('board').innerHTML=SHOTS.map(([k,t])=>`<div class="cell"><div class="dev"><div class="scr"><div class="sbar"><span>9:41</span><span class="ri">${sig}${wifi}${bat}</span></div><div class="island"></div><iframe src="index.html?shot=${k}" title="${k}"></iframe><div class="homebar"></div></div></div><div class="cap">${t}</div></div>`).join('');
-const fit=()=>{const b=document.getElementById('board');b.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1500,innerHeight/1640)})`};fit();addEventListener('resize',fit);
+const fit=()=>{const b=document.getElementById('board');b.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1290,innerHeight/1760)})`};fit();addEventListener('resize',fit);
 const ui=document.getElementById('ui'),tg=()=>{const c=document.body.classList.toggle('clean');ui.textContent=c?'Show UI':'Hide UI'};
 ui.onclick=tg;document.addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')tg()});
 </script>
