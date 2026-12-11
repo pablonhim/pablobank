@@ -6,94 +6,39 @@
 <title>Pablo Bank — Showcase</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;600&family=Kantumruy+Pro:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#141517;--ink:#f3f4f6;--mute:#8b8f98;--green:#1fcf78}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Google Sans","Kantumruy Pro",system-ui,sans-serif;overflow:hidden}
-.stage{position:fixed;inset:0;display:grid;place-items:center}
-/* the poster is designed at 1600 x 1800 and scaled to fit the window */
-.poster{width:1600px;height:2000px;position:relative;transform-origin:50% 50%;
- background:radial-gradient(1200px 700px at 50% -10%,rgba(31,207,120,.10),transparent 60%),radial-gradient(900px 600px at 100% 110%,rgba(120,140,255,.07),transparent 60%),#17181b;
- border-radius:36px;padding:84px 110px 70px;overflow:hidden}
-.poster::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);pointer-events:none}
-header{text-align:center;margin-bottom:56px}
-.brand{display:inline-flex;align-items:center;gap:14px;font-size:20px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;font-weight:500}
-.brand i{width:30px;height:30px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#0b2a1c;font-style:normal;font-weight:700;font-size:17px;letter-spacing:0}
-h1{margin:18px 0 0;font-size:56px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
-h1 .kh{font-family:"Kantumruy Pro","Google Sans",sans-serif;font-weight:600;color:#cfd3da}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:70px;row-gap:56px;justify-items:center}
-.cell{display:flex;flex-direction:column;align-items:center;gap:26px}
-/* iPhone 15 Pro Max style frame (screen 430x932 scaled to 300x650) */
-.dev{position:relative;width:322px;height:672px;border-radius:58px;padding:11px;background:linear-gradient(145deg,#3a3c41,#1d1e21 40%,#2b2c30);
- box-shadow:0 0 0 1.5px #0b0b0c,0 2px 0 1.5px rgba(255,255,255,.08) inset,0 40px 80px -30px rgba(0,0,0,.75),0 18px 40px -20px rgba(0,0,0,.6)}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:radial-gradient(120vw 80vh at 50% -20%,rgba(31,207,120,.08),transparent 60%),#16171a;color:#f1f2f4;font-family:"Kantumruy Pro","Google Sans",system-ui,sans-serif}
+.wrap{position:fixed;inset:0;display:grid;place-items:center}
+/* designed at 1500 x 1640, scaled to fill the window */
+.board{position:absolute;left:50%;top:50%;width:1500px;height:1640px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);place-items:center;transform-origin:50% 50%}
+.cell{display:flex;flex-direction:column;align-items:center;gap:24px}
+.dev{position:relative;width:322px;height:672px;border-radius:58px;padding:11px;background:linear-gradient(145deg,#3a3c41,#1d1e21 40%,#2b2c30);box-shadow:0 0 0 1.5px #0b0b0c,inset 0 2px 0 1.5px rgba(255,255,255,.08),0 40px 80px -30px rgba(0,0,0,.75),0 18px 40px -20px rgba(0,0,0,.55)}
 .scr{position:relative;width:300px;height:650px;border-radius:47px;overflow:hidden;background:#141414}
 .scr iframe{position:absolute;left:0;top:0;width:430px;height:932px;border:0;transform:scale(.69767);transform-origin:0 0;pointer-events:none}
 .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:88px;height:26px;border-radius:20px;background:#000;z-index:3}
-.sbar{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0 34px;font-size:14px;font-weight:600;color:#fff;pointer-events:none}
-.sbar.l{color:#111}
-.sbar svg{height:11px;width:auto;display:block}
-.sbar .ri{display:flex;gap:5px;align-items:center}
-.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:112px;height:4px;border-radius:3px;background:rgba(255,255,255,.85);z-index:3}
-.homebar.l{background:rgba(0,0,0,.75)}
-.cap{text-align:center;max-width:340px}
-.cap b{display:block;font-family:"Kantumruy Pro","Google Sans",sans-serif;font-size:22px;font-weight:600;line-height:1.45;color:#f1f2f4}
-.cap small{display:block;margin-top:6px;font-size:15px;color:var(--mute);letter-spacing:.01em}
-.cap .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(31,207,120,.14);color:var(--green);font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
-footer{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:15px;color:#5f636b;letter-spacing:.04em}
-/* controls */
-.ctl{position:fixed;top:16px;right:16px;z-index:10;display:flex;gap:8px;align-items:center;padding:6px;border-radius:999px;background:rgba(40,42,46,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.4);font-size:13px}
-.seg{display:flex;background:rgba(0,0,0,.3);border-radius:999px;padding:3px}
-.seg button,.ctl>button{appearance:none;border:0;background:none;color:#c9ccd2;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.seg button.on{background:#f2f3f5;color:#111;font-weight:600}
-.ctl>button{background:rgba(255,255,255,.08)}
-.ctl>button:hover{background:rgba(255,255,255,.14)}
-.hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:#6b6f77;z-index:10;transition:opacity .3s}
-body.clean .ctl,body.clean .hint{opacity:0;pointer-events:none}
-.ctl,.hint{transition:opacity .3s}
+.sbar{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0 34px;font:600 14px "Google Sans",sans-serif;color:#fff;pointer-events:none;mix-blend-mode:difference}
+.sbar svg{height:11px;width:auto;display:block}.sbar .ri{display:flex;gap:5px;align-items:center}
+.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:112px;height:4px;border-radius:3px;background:#fff;z-index:3;mix-blend-mode:difference}
+.cap{font-size:23px;font-weight:600;line-height:1.45;text-align:center;max-width:460px;color:#eef0f2;white-space:nowrap}
+.ui{position:fixed;right:16px;bottom:16px;z-index:5;appearance:none;border:0;border-radius:999px;padding:9px 16px;font:500 13px "Google Sans",sans-serif;color:#d6d9de;background:rgba(40,42,46,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);cursor:pointer;transition:opacity .3s}
+body.clean .ui{opacity:0}
+body.clean .ui:hover{opacity:.6}
 </style>
 </head>
 <body>
-<div class="ctl" id="ctl">
- <div class="seg"><button data-m="static" class="on">Static Poster</button><button data-m="anim">Animated Loop</button></div>
- <button id="hide">Hide Controls</button>
-</div>
-<div id="hot" title="Show controls" style="position:fixed;top:0;right:0;width:80px;height:80px;z-index:11;display:none;cursor:pointer"></div>
-<div class="hint" id="hint">Press <b>H</b> to hide / show controls · when hidden, click the top-right corner to bring them back</div>
-<div class="stage"><div class="poster" id="poster">
- <header>
-  <div class="brand"><i>P</i>UI / UX Concept</div>
-  <h1>Pablo Bank — <span class="kh">កម្មវិធីធនាគារក្នុងក្តីស្រមៃ</span></h1>
- </header>
- <div class="grid" id="grid"></div>
- <footer>Designed by Nhim Chanborey · Concept app, sample data only</footer>
-</div></div>
+<div class="wrap"><div class="board" id="board"></div></div>
+<button class="ui" id="ui" title="H">Hide UI</button>
 <script>
-const SHOTS=[
- ['home','ភាសាខ្មែរជាគោល • សាមញ្ញ និងរហ័ស','Khmer-first home: balance, graph, AI, favourites',0],
- ['light','មានភ្លឺ មានងងឹត ចែកដាច់គ្នា','Light and dark mode',1],
- ['transfer','វេរលុយ និងស្កេន QR លឿន ឥតច្រឡំ','Fast transfer and QR scan',0],
- ['ai','មាន AI ជំនួយ មិនបាច់ច្រើនជំហាន','One-step AI assistant',0],
- ['reminders','រំឭកពេលបង់ថ្លៃ និងការចាយវាយ','Smart AI reminders',0],
- ['report','របាយការណ៍ឃើញច្បាស់នៅកណ្ដាលមុខ','Clear central report',0]];
+const SHOTS=[['home','សាមញ្ញ លឿន ងាយប្រើ អត់ស្មុគស្មាញ'],['qr','វេរលុយ ស្កេន QR លឿន ឥតច្រឡំ'],['ai','មាន AI ជំនួយ មិនបាច់ច្រើនជំហាន'],['profile','មានភ្លឺ មានងងឹត ចែកដាច់គ្នា'],['card','រំឭកពេលបង់ថ្លៃ និងការចាយវាយ'],['report','របាយការណ៍ឃើញច្បាស់នៅកណ្ដាលមុខ']];
 const sig='<svg viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg>';
 const wifi='<svg viewBox="0 0 16 11"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3C13.5 1.5 10.9.4 8 .4S2.5 1.5.5 3.4l1.2 1.3C3.4 3.1 5.6 2.2 8 2.2zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.3C11.6 4.7 9.9 4 8 4s-3.6.7-4.9 1.9l1.2 1.3c1-.9 2.3-1.4 3.7-1.4zM8 9.4l1.8-1.9a2.6 2.6 0 0 0-3.6 0z" fill="currentColor"/></svg>';
 const bat='<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.5" y="2.5" width="16" height="7" rx="2" fill="currentColor"/><path d="M24.5 4v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="currentColor" opacity=".45"/></svg>';
-let modeNow='static';
-function build(){
- const g=document.getElementById('grid');g.innerHTML='';
- SHOTS.forEach(([k,kh,en,light],i)=>{
-  const c=document.createElement('div');c.className='cell';
-  c.innerHTML=`<div class="dev"><div class="scr"><div class="sbar${light?' l':''}"><span>9:41</span><span class="ri">${sig}${wifi}${bat}</span></div><div class="island"></div><iframe loading="eager" src="index.html?shot=${k}${modeNow==='anim'?'&anim=1':''}" title="${en}"></iframe><div class="homebar${light?' l':''}"></div></div></div><div class="cap"><b><span class="n">${i+1}</span>${kh}</b><small>${en}</small></div>`;
-  g.appendChild(c)});
-}
-function fit(){const p=document.getElementById('poster'),s=Math.min(innerWidth/1640,innerHeight/2040);p.style.transform=`scale(${s})`}
-document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{if(modeNow===b.dataset.m)return;modeNow=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));build()});
-const toggle=()=>{const c=document.body.classList.toggle('clean');document.getElementById('hot').style.display=c?'block':'none'};document.getElementById('hot').onclick=toggle;
-document.getElementById('hide').onclick=toggle;
-document.addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H'||(e.key==='Escape'&&document.body.classList.contains('clean')))toggle()});
-const m=new URLSearchParams(location.search).get('mode');if(m==='anim'){modeNow='anim';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.m==='anim'))}
-build();fit();addEventListener('resize',fit);
+document.getElementById('board').innerHTML=SHOTS.map(([k,t])=>`<div class="cell"><div class="dev"><div class="scr"><div class="sbar"><span>9:41</span><span class="ri">${sig}${wifi}${bat}</span></div><div class="island"></div><iframe src="index.html?shot=${k}" title="${k}"></iframe><div class="homebar"></div></div></div><div class="cap">${t}</div></div>`).join('');
+const fit=()=>{const b=document.getElementById('board');b.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1500,innerHeight/1640)})`};fit();addEventListener('resize',fit);
+const ui=document.getElementById('ui'),tg=()=>{const c=document.body.classList.toggle('clean');ui.textContent=c?'Show UI':'Hide UI'};
+ui.onclick=tg;document.addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')tg()});
 </script>
 </body>
 </html>

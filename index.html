@@ -4108,43 +4108,63 @@ body.dark :is(#actPill,#topPill,#logo,#avatar).gs-fallback{background:linear-gra
 body.dark #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .04)!important;box-shadow:0 0 2px 1px rgba(255,255,255,.35) inset,0 0 10px 4px rgba(255,255,255,.14) inset,0 8px 24px rgba(0,0,0,.4)!important}
 </style>
 <script>
-/* showcase hook: index.html?shot=home|light|transfer|ai|reminders|report[&anim=1] */
-(()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;const anim=q.get('anim')==='1';
- const H=document.documentElement;H.classList.add('shot','shot-'+shot);if(anim)H.classList.add('anim');
- const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),tap=sel=>{const e=document.querySelector(sel);if(e)e.click();return e};
- const drawIn=()=>{const v=$('view');v.classList.add('chart-in');clearTimeout(v._ci);v._ci=setTimeout(()=>v.classList.remove('chart-in'),1700)};
- const rerender=()=>{render();drawIn()};
- const setMode=m=>{const b=document.createElement('button');b.dataset.mode=m;b.style.display='none';document.body.appendChild(b);b.click();b.remove()};
- const flip=()=>{H.classList.add('thflip');document.body.classList.toggle('dark');setTimeout(()=>H.classList.remove('thflip'),900)};
- addEventListener('load',async()=>{await wait(700);
-  if(shot==='light'){setMode('light')}
-  if(shot==='report'){tap('#repBtn');await wait(400);drawIn()}
-  if(shot==='transfer'){tap('#actPill [data-act="send"]')}
-  if(shot==='reminders'){tap('#actPill [data-act="ai"]')}
-  if(shot==='ai'){tap('#actPill [data-act="ai"]');await wait(1300);tap('#ai .sg:nth-of-type(2)')||tap('#ai .sg')}
-  if(!anim)return;
-  const loop=async(fn,gap)=>{for(;;){await fn();await wait(gap)}};
-  if(shot==='home')loop(async()=>{rerender();await wait(2600);const t=document.querySelector('.bmrowh .tile');if(t){t.classList.add('tapfx');await wait(500);t.classList.remove('tapfx')}},3400);
-  if(shot==='light')loop(async()=>{await wait(3600);flip()},0);
-  if(shot==='report')loop(async()=>{rerender()},4800);
-  if(shot==='transfer'){let n=0;loop(async()=>{if(!$('sheet').classList.contains('on'))tap('#actPill [data-act="'+(n++%2?'qr':'send')+'"]');await wait(3600);closeSheet()},1600)}
-  if(shot==='reminders')loop(async()=>{await wait(4200);closeAI();await wait(1300);tap('#actPill [data-act="ai"]')},200);
-  if(shot==='ai')loop(async()=>{await wait(7000);closeAI();await wait(1300);tap('#actPill [data-act="ai"]');await wait(1300);tap('#ai .sg:nth-of-type(2)')||tap('#ai .sg')},100);
- });
+/* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
+(()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;
+ const H=document.documentElement;H.classList.add('shot');
+ const $=id=>document.getElementById(id),Q=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const F=document.createElement('div');F.id='fx';F.innerHTML='<i class="dot"></i><i class="ring"></i>';
+ const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+ const put=(x,y,ms)=>{F.style.transition=ms?`transform ${ms}ms cubic-bezier(.4,0,.2,1),opacity .3s`:'opacity .3s';F.style.transform=`translate3d(${x}px,${y}px,0)`};
+ const show=v=>F.classList.toggle('on',v);
+ const goTo=async(el,ms=480)=>{const[x,y]=ctr(el);show(true);put(x,y,ms);await wait(ms)};
+ const tap=async(sel,hold=0)=>{const el=typeof sel==='string'?Q(sel):sel;if(!el)return null;await goTo(el);F.classList.add('down');await wait(120+hold);F.classList.remove('down');F.classList.add('tap');setTimeout(()=>F.classList.remove('tap'),500);el.click();return el};
+ const trail=(x,y)=>{const d=document.createElement('i');d.className='fxt';d.style.transform=`translate3d(${x}px,${y}px,0)`;document.body.appendChild(d);setTimeout(()=>d.remove(),520)};
+ const swipe=async(x1,y1,x2,y2,ms,step)=>{show(true);put(x1,y1,380);await wait(390);F.classList.add('down');let lt=0;const t0=performance.now();
+  await new Promise(res=>{const f=n=>{const t=Math.min(1,(n-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,x=x1+(x2-x1)*e,y=y1+(y2-y1)*e;put(x,y,0);if(n-lt>34){trail(x,y);lt=n}step&&step(e,x,y);t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});F.classList.remove('down')};
+ const scrollBy=async(box,dy,ms=950)=>{const s0=box.scrollTop,d=Math.max(-s0,Math.min(dy,box.scrollHeight-box.clientHeight-s0)),len=Math.min(300,Math.abs(d)*.6+60)*Math.sign(d||1);await swipe(300,600+len/2,300,600-len/2,ms,e=>{box.scrollTop=s0+d*e})};
+ const typeIn=async(el,txt)=>{for(const ch of txt){el.value+=ch;el.dispatchEvent(new Event('input',{bubbles:true}));await wait(140)}};
+ const ptr=(el,type,x,y)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:x,clientY:y,pointerId:1,pointerType:'touch',isPrimary:true}));
+ const FLOWS={
+  async home(){const pins=[...document.querySelectorAll('.pins>[data-psv]')];
+   if(pins.length>2){const a=pins[0],[x1,y]=ctr(a),[x2]=ctr(pins[1]),[x3]=ctr(pins[2]),gap=x2-x1;
+    await goTo(a);F.classList.add('down');a.style.cssText='transition:transform .25s;transform:scale(1.08);z-index:5;position:relative';await wait(500);
+    await swipe(x1,y,x3,y,1000,(e,x)=>{a.style.transition='none';a.style.transform=`translateX(${x-x1}px) scale(1.08)`;pins[1].style.transition=pins[2].style.transition='transform .3s';pins[1].style.transform=e>.3?`translateX(${-gap}px)`:'';pins[2].style.transform=e>.75?`translateX(${-gap}px)`:''});
+    pins.forEach(p=>{p.style.transition='none';p.style.transform='';p.style.zIndex=''});a.parentNode.appendChild(a);await wait(700)}
+   const sc=$('scr'),fav=Q('.bmrowh');if(fav){await scrollBy(sc,fav.getBoundingClientRect().top-380,1300);await wait(1600);await scrollBy(sc,-sc.scrollTop,1100)}await wait(900)},
+  async qr(){await tap('#myQrBtn');await wait(2300);await tap('#sheet [data-close]');await wait(900);await tap('#actPill [data-act="qr"]');await wait(2700);
+   const amt=$('amtIn');if(amt){await tap(amt);await typeIn(amt,'5');await wait(400);await tap('#toRev');await wait(1300);const ok=[...document.querySelectorAll('#sheet .btn:not(.ghost)')].pop();if(ok){await tap(ok,350);await wait(2000)}}
+   closeSheet();show(false);await wait(1400)},
+  async ai(){await tap('#actPill [data-act="ai"]');await wait(1500);await tap('#ai .sg:nth-of-type(3)')||await tap('#ai .sg');await wait(4600);await tap('#approve');await wait(2600);await tap('#aiX');show(false);await wait(1600)},
+  async profile(){await tap('#avatar');await wait(1600);const sc=$('scr');await scrollBy(sc,230,1100);await wait(500);
+   const t=Q('.thm');if(t){await scrollBy(sc,t.getBoundingClientRect().top-560,900);await wait(300);await tap('.thm');await wait(1800);await tap('.thm');await wait(1300)}
+   await scrollBy(sc,-sc.scrollTop,1000);await wait(400);await tap('#avatar');show(false);await wait(1500)},
+  async card(){await tap('.pins [data-psv="crd"]');await wait(1400);const sh=$('sheet'),w=$('limWake');
+   if(w){await scrollBy(sh,w.getBoundingClientRect().top-430,900);await wait(400);const hd=Q('#sheet .wake-slider__handle');
+    if(hd){const[x,y]=ctr(hd),tr=Q('#sheet .wake-slider__track').getBoundingClientRect();await goTo(hd);ptr(hd,'pointerdown',x,y);
+     await swipe(x,y,tr.left+tr.width*.82,y,1100,(e,px)=>{ptr(hd,'pointermove',px,y);ptr(window,'pointermove',px,y)});ptr(hd,'pointerup',tr.left+tr.width*.82,y);ptr(window,'pointerup',tr.left+tr.width*.82,y)}}
+   await wait(600);if($('frzSw')){await tap('#frzSw');await wait(1500);await tap('#frzSw');await wait(900)}if($('intSw')){await tap('#intSw');await wait(900);await tap('#intSw');await wait(600)}
+   await tap('#sheet [data-close]');show(false);await wait(1500)},
+  async report(){await tap('#repBtn');await wait(1500);for(const m of [2,4,5]){await tap(`#view .lchart [data-m="${m}"]`);await wait(1000)}
+   await tap('#avatar');await wait(1300);await tap('#logoBtn');await wait(1300);const sh=$('sheet');
+   if(sh.classList.contains('peek')){const r=sh.getBoundingClientRect();await swipe(215,r.top+150,215,r.top-120,650);svcPeek(false);await wait(2400)}
+   await tap('#sheet [data-close]');show(false);await wait(1500)}};
+ addEventListener('load',async()=>{document.body.appendChild(F);put(215,720,0);await wait(1200);const fn=FLOWS[shot];if(!fn)return;for(;;){try{await fn()}catch(e){console.warn(e);closeSheet&&closeSheet();await wait(1000)}}});
 })();
 </script>
 <style>
-/* showcase frames: room for a fake iPhone status bar + home bar */
 html.shot #phone>.top{top:50px!important}
 html.shot #scr{padding-top:124px!important}
 html.shot #phone #actPill{bottom:28px!important}
 html.shot ::-webkit-scrollbar{display:none}
-html.thflip *,html.thflip *::before,html.thflip *::after{transition:background-color .8s ease,color .8s ease,border-color .8s ease,fill .8s ease,stroke .8s ease,box-shadow .8s ease!important}
-.bmrowh .tile.tapfx{transform:scale(.93);transition:transform .18s ease}
-.bmrowh .tile{transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
-html.shot.anim .hchips>*{animation:chipPulse 2.6s ease-in-out infinite}
-html.shot.anim .hchips>*:nth-child(2n){animation-delay:1.3s}
-@keyframes chipPulse{0%,100%{transform:none}50%{transform:scale(1.05);box-shadow:0 0 0 1px rgba(31,207,120,.45),0 0 18px rgba(31,207,120,.25)}}
+#fx{position:fixed;left:-23px;top:-23px;width:46px;height:46px;z-index:99999;pointer-events:none;opacity:0;will-change:transform}
+#fx.on{opacity:1}
+#fx .dot{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.55),rgba(255,255,255,.22) 60%,rgba(255,255,255,.12));box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 6px 18px rgba(0,0,0,.35);transition:transform .14s ease;backdrop-filter:blur(2px)}
+#fx.down .dot{transform:scale(.82)}
+#fx .ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.7);opacity:0}
+#fx.tap .ring{animation:fxRing .5s ease-out}
+@keyframes fxRing{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2)}}
+.fxt{position:fixed;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none;z-index:99998;animation:fxT .5s ease-out forwards}
+@keyframes fxT{to{opacity:0;scale:.3}}
 </style>
 </body>
 </html>
