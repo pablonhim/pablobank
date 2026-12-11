@@ -4147,6 +4147,7 @@ body.dark #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .04)!impo
    await tap('#avatar');await wait(1300);await tap('#logoBtn');await wait(1300);const sh=$('sheet');
    if(sh.classList.contains('peek')){const r=sh.getBoundingClientRect();await swipe(215,r.top+150,215,r.top-120,650);svcPeek(false);await wait(2400)}
    await tap('#sheet [data-close]');show(false);await wait(1500)}};
+ setInterval(()=>{const ph=$('phone'),im=Q('.phero img');if(!ph||!ph.classList.contains('pg-profile')||!im)return;const a=ph.getBoundingClientRect(),r=im.getBoundingClientRect();if(r.width)ph.style.setProperty('--ringY',(r.top-a.top+r.height/2).toFixed(1)+'px')},250);
  addEventListener('load',async()=>{document.body.appendChild(F);put(215,720,0);await wait(1200);const fn=FLOWS[shot];if(!fn)return;for(;;){try{await fn()}catch(e){console.warn(e);closeSheet&&closeSheet();await wait(1000)}}});
 })();
 </script>
@@ -4155,6 +4156,7 @@ html.shot #phone>.top{top:50px!important}
 html.shot #scr{padding-top:124px!important}
 html.shot #phone #actPill{bottom:28px!important}
 html.shot ::-webkit-scrollbar{display:none}
+html.shot #phone.pg-profile #repBg::before{scale:1!important;top:var(--ringY,197.6px)!important;left:50%!important}
 #fx{position:fixed;left:-23px;top:-23px;width:46px;height:46px;z-index:99999;pointer-events:none;opacity:0;will-change:transform}
 #fx.on{opacity:1}
 #fx .dot{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.55),rgba(255,255,255,.22) 60%,rgba(255,255,255,.12));box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 6px 18px rgba(0,0,0,.35);transition:transform .14s ease;backdrop-filter:blur(2px)}
