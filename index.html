@@ -2808,16 +2808,16 @@ function lineChart(list,off,shw){
  const W=600,H=160,n=list.length,pt=10,pb=10,mx=Math.max(...list.map(x=>Math.max(shw==='out'?0:x.i,shw==='in'?0:x.o)))||1;
  const X=i=>n>1?i/(n-1)*W:W/2,Y=v=>H-pb-(v/mx)*(H-pt-pb);
  const path=vals=>{const P=vals.map((v,i)=>[X(i),Y(v)]);let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
-  d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d};
+  d+=` C${p1[0]+(p2[0]-p0[0])/14},${p1[1]+(p2[1]-p0[1])/14} ${p2[0]-(p3[0]-p1[0])/14},${p2[1]-(p3[1]-p1[1])/14} ${p2[0]},${p2[1]}`}return d};
  const sel=S.sel-off,ser=[];
- if(shw!=='out')ser.push(['i','var(--in)','#1fcf78',list.map(x=>x.i)]);
- if(shw!=='in')ser.push(['o','var(--out)','#f5b679',list.map(x=>x.o)]);
- const area=(k,c,v)=>{const d=path(v);return `<path class="la" d="${d} L${X(n-1)},${H} L${X(0)},${H} Z" fill="url(#lg${k})"/><path class="ll" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`};
+ if(shw!=='out')ser.push(['i','var(--gin)','#fff',list.map(x=>x.i)]);
+ if(shw!=='in')ser.push(['o','var(--gout)','#ff6b6b',list.map(x=>x.o)]);
+ const area=(k,c,v)=>{const d=path(v);return `${k==='i'?'':`<path class="la" d="${d} L${X(n-1)},${H} L${X(0)},${H} Z" fill="url(#lg${k})"/>`}<path class="ll" pathLength="1" d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`};
  const dots=ser.map(([k,c,,v])=>v.map((y,i)=>`<i class="ld${i===sel?' on':''}" style="left:${X(i)/W*100}%;top:${Y(y)/H*100}%;--c:${c};--di:${i}"></i>`).join('')).join('');
  return `<div class="lchart" role="group" aria-label="Months">
   <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs>
    <linearGradient id="lgi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1fcf78" stop-opacity=".34"/><stop offset="1" stop-color="#1fcf78" stop-opacity="0"/></linearGradient>
-   <linearGradient id="lgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5b679" stop-opacity=".32"/><stop offset="1" stop-color="#f5b679" stop-opacity="0"/></linearGradient></defs>
+   <linearGradient id="lgo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".22"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></linearGradient></defs>
    ${sel>=0&&sel<n?`<rect x="${Math.max(0,X(sel)-W/(n-1)/2+6)}" y="0" width="${Math.min(W,X(sel)+W/(n-1)/2-6)-Math.max(0,X(sel)-W/(n-1)/2+6)}" height="${H}" rx="10" class="lsel"/>`:''}
    ${list.map((_,i)=>`<line x1="${X(i)}" x2="${X(i)}" y1="0" y2="${H}" class="lgrid" vector-effect="non-scaling-stroke"/>`).join('')}
    ${ser.map(([k,c,,v])=>area(k,c,v)).join('')}
@@ -2831,7 +2831,7 @@ function homeChart(){
  const outTxt=m.oR?`${fR(m.oR).replace(',000៛','K៛')} ${fU(m.oU)}`:fU(m.o);
  return `<section class="card hchart">
   <div class="ch"><h2 class="kh">${I.bars.replace('<svg','<svg width="15" height="15"')}ចំណូលចំណាយខែ${m.k}</h2><button class="lk kh" id="repOpen" title="Open report">៦ខែចុងក្រោយ ›</button></div>
-  <div class="hct kh"><p><i style="background:var(--in)"></i>ចំណូល <b>${S.hidden?'•••••':fU(m.i)}</b></p><p><i style="background:var(--out)"></i>ចំណាយ <b>${S.hidden?'•••••':outTxt}</b></p></div>
+  <div class="hct kh"><p><i style="background:var(--gin)"></i>ចំណូល <b>${S.hidden?'•••••':fU(m.i)}</b></p><p><i style="background:var(--gout)"></i>ចំណាយ <b>${S.hidden?'•••••':outTxt}</b></p></div>
   ${lineChart(M,0,'all')}
  </section>`;
 }
@@ -4422,6 +4422,8 @@ html.shot #ssPill{bottom:102px}
 </style>
 
 <style>#aib .res.chat .sl-a{font-size:32px!important;font-weight:300!important;letter-spacing:-.5px!important;margin:14px 0 10px!important}</style>
+
+<style>:root{--gin:#fff;--gout:#ff6b6b}body:not(.dark){--gin:#1c1e21;--gout:#e5484d}.lchart .ld{width:6px!important;height:6px!important;box-shadow:0 0 0 1.5px var(--card)!important}.lchart .ld.on{width:13px!important;height:13px!important;box-shadow:0 0 0 2px var(--card),0 0 12px 2px color-mix(in srgb,var(--c) 60%,transparent)!important}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
