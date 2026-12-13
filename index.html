@@ -4392,6 +4392,29 @@ html.shot #ssPill{bottom:102px}
 
 <style>.res.chat .ok h3{display:inline!important;margin:0 6px 0 0!important;font-size:15px!important}.res.chat .ok p{display:inline}.res.chat .ok .okline{display:inline!important;margin:0!important}.res.chat .ok{text-align:left}</style>
 
+<style>
+/* stroke drawn as a 1px masked frame (no filter, so no rectangular edge on any browser) */
+.slipw,.slipw.dk{filter:none!important;padding:1px;border-radius:7px;background:rgba(0,0,0,.16);
+ -webkit-mask:radial-gradient(circle 4px at 50% 0,#0000 97%,#000) 50% 0/15px 51% repeat-x,radial-gradient(circle 4px at 50% 100%,#0000 97%,#000) 50% 100%/15px 51% repeat-x;
+ mask:radial-gradient(circle 4px at 50% 0,#0000 97%,#000) 50% 0/15px 51% repeat-x,radial-gradient(circle 4px at 50% 100%,#0000 97%,#000) 50% 100%/15px 51% repeat-x}
+.slipw.dk{background:rgba(255,255,255,.2)}
+.slip{-webkit-mask-size:15px 51%!important;mask-size:15px 51%!important;animation:none!important}
+.slipw{animation:slipIn .5s cubic-bezier(.2,1.2,.3,1)}
+</style>
+
+<style>
+/* bigger chat text */
+#aib .res.chat .me{font-size:17px!important;line-height:1.45}
+#aib .res.chat .bmsg{font-size:16px}
+#aib .res.chat .bmsg h4{font-size:17px!important;line-height:1.45}
+#aib .res.chat .bmsg p,#aib .res.chat .bmsg .sub{font-size:15.5px!important;line-height:1.5}
+#aib .res.chat .bmsg .rev>div{font-size:15.5px!important}
+#aib .res.chat .ok h3,#aib .res.chat .ok .okline{font-size:17px!important}
+#aib .res.chat .bmsg .big{font-size:30px!important}
+/* receipt amount in chat: thin, chat-sized */
+#aib .res.chat .sl-a{font-size:17px!important;font-weight:400!important;letter-spacing:0!important;margin:12px 0 8px!important}
+</style>
+
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
 (()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;
