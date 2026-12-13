@@ -4513,7 +4513,7 @@ html.shot #ssPill{bottom:102px}
   async qr(){await tap('#myQrBtn');await wait(2300);await tap('#sheet [data-close]');await wait(900);await tap('#actPill [data-act="qr"]');await wait(2700);
    const amt=$('amtIn');if(amt){await tap(amt);await typeIn(amt,'5');await wait(400);await tap('#toRev');await wait(1300);const ok=[...document.querySelectorAll('#sheet .btn:not(.ghost)')].pop();if(ok){await tap(ok,350);await wait(2000)}}
    closeSheet();show(false);await wait(1400)},
-  async ai(){await tap('#actPill [data-act="ai"]');await wait(1500);await tap('#ai .sg:nth-of-type(3)')||await tap('#ai .sg');await wait(4600);await tap('#approve');await wait(2600);await tap('#aiX');show(false);await wait(1600)},
+  async ai(){await tap('#actPill [data-act="ai"]');await wait(1500);await tap('#ai .sg:nth-of-type(3)')||await tap('#ai .sg');await wait(4600);{const k=Q('#slp .slp-k');if(k&&$('phone').classList.contains('slidepay')){const[x,y]=ctr(k),r=Q('#slp').getBoundingClientRect();await goTo(k);ptr(k,'pointerdown',x,y);F.classList.add('down');await swipe(x,y,r.right-22,y,750,(e,px)=>ptr(k,'pointermove',px,y));ptr(k,'pointerup',r.right-22,y)}else await tap('#approve')}await wait(1300);await wait(2600);await tap('#aiX');show(false);await wait(1600)},
   async profile(){await tap('#avatar');await wait(1500);for(let i=0;i<2;i++){await tap('.thm');await wait(2000)}await tap('#avatar');show(false);await wait(1500)},
   async card(){await tap('.pins [data-psv="crd"]');await wait(1400);const sh=$('sheet'),w=$('limWake');
    if(w){await scrollBy(sh,w.getBoundingClientRect().top-430,900);await wait(400);const hd=Q('#sheet .wake-slider__handle');
