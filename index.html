@@ -3764,7 +3764,7 @@ SHAPP.more=['កម្មវិធីផ្សេង','#1fcf78',sv('<path d="M12
 const shareBtns=id=>`<button class="btn ghost shc" data-slip="${id}" data-app="tg"><i style="background:${SHAPP.tg[1]}">${SHAPP.tg[2]}</i>Telegram</button><button class="btn ghost shc dots" data-slip="${id}" data-app="more" aria-label="ចែករំលែក" title="ចែករំលែក">${SHAPP.more[2]}</button>`;
 const shareRow=id=>`<div class="rcw shrow">${shareBtns(id)}</div>`;
 const slipRef=t=>(t.ref||('PB'+String(t.id).replace(/\W/g,'').toUpperCase().padStart(8,'0'))).slice(-10);
-const slipCard=(t,dk)=>{const ref=slipRef(t);return `<div class="slip${dk?' dk':''}"><div class="sl-h"><b>P BANK</b><span>✓ បង់ប្រាក់ជោគជ័យ</span></div><div class="sl-a">−${fmt(Math.abs(t.a),t.c)}</div><div class="sl-r"><span>ទៅ</span><b>${esc(t.who)}</b></div><div class="sl-r"><span>ពី</span><b>${esc(SRC(t.c))}</b></div><div class="sl-r"><span>ពេលវេលា</span><b>${esc(t.d)}, ${esc(t.time)}</b></div><div class="sl-r"><span>លេខយោង</span><b>${ref}</b></div><div class="sl-v">${miniQR(ref,48)}<small>ស្កេនដើម្បីផ្ទៀងផ្ទាត់ភាពត្រឹមត្រូវ<br><b>pbank.app/v/${ref.slice(-6)}</b></small></div></div>`};
+const slipCard=(t,dk)=>{const ref=slipRef(t);return `<div class="slipw${dk?' dk':''}"><div class="slip${dk?' dk':''}"><div class="sl-h"><b>P BANK</b><span>✓ បង់ប្រាក់ជោគជ័យ</span></div><div class="sl-a">−${fmt(Math.abs(t.a),t.c)}</div><div class="sl-r"><span>ទៅ</span><b>${esc(t.who)}</b></div><div class="sl-r"><span>ពី</span><b>${esc(SRC(t.c))}</b></div><div class="sl-r"><span>ពេលវេលា</span><b>${esc(t.d)}, ${esc(t.time)}</b></div><div class="sl-r"><span>លេខយោង</span><b>${ref}</b></div><div class="sl-v">${miniQR(ref,48)}<small>ស្កេនដើម្បីផ្ទៀងផ្ទាត់ភាពត្រឹមត្រូវ<br><b>pbank.app/v/${ref.slice(-6)}</b></small></div></div></div>`};
 function slip(id,app,dk){
  const t=S.tx.find(x=>x.id===id);if(!t)return;const A=SHAPP[app],first=!slip.s||slip.s.id!==id||slip.s.app!==app;dk=dk==null?document.body.classList.contains('dark'):dk;slip.s={id,app,dk};
  openSheet(head('វិក្កយបត្រ')+slipCard(t,dk)+`<div class="two"><button class="btn ghost" id="slipTh">${dk?I.sun:I.moon} ${dk?'ភ្លឺ':'ងងឹត'}</button><button class="btn kh" id="slipSend" style="background:${A[1]};color:#fff">ផ្ញើទៅ ${A[0]}</button></div>`);
@@ -4380,6 +4380,10 @@ html.shot #ssPill{bottom:102px}
  mask:radial-gradient(circle var(--s) at 50% 0,#0000 97%,#000) 50% 0/calc(2*var(--s) + 5px) 51% repeat-x,radial-gradient(circle var(--s) at 50% 100%,#0000 97%,#000) 50% 100%/calc(2*var(--s) + 5px) 51% repeat-x}
 .slip.dk{background:#222327!important}
 </style>
+
+<style>.slipw{filter:drop-shadow(0 0 .6px rgba(0,0,0,.35)) drop-shadow(0 0 .6px rgba(0,0,0,.25))}.slipw.dk{filter:drop-shadow(0 0 .6px rgba(255,255,255,.45)) drop-shadow(0 0 .6px rgba(255,255,255,.3))}.slipw .slip{margin:0!important}.slipw{margin:2px 0 14px}.res.chat .bmsg .slipw{margin:10px 0 12px}</style>
+
+<style>.res.chat .bot{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}.res.chat .bot .bav{margin:0!important}.res.chat .bot .bmsg{margin-right:0!important;width:100%;min-width:0}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
