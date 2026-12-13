@@ -3273,10 +3273,13 @@ setTimeout(()=>{
  /* after paying: the pill retracts to the RIGHT into a circle, turns into ✕, then the input fades back in */
  const exitSeq=()=>{if(exiting)return;exiting=true;done=false;SLP.classList.remove('busy','ret');T.style.opacity=0;const full=Math.max(0,SLP.clientWidth-48),t0=performance.now(),D=380;
   const step=n=>{const t=Math.min(1,(n-t0)/D),e=1-Math.pow(1-t,3),ml=full*e;K.style.marginLeft=ml+'px';SLP.style.setProperty('--x',(full-ml)+'px');if(t<1)requestAnimationFrame(step);else{const ph=$('phone'),f=$('fab').getBoundingClientRect(),kr=K.getBoundingClientRect(),k=SLP.getBoundingClientRect().width/SLP.offsetWidth||1,dx=((f.left+f.width/2)-(kr.left+kr.width/2))/k,dy=((f.top+f.height/2)-(kr.top+kr.height/2))/k;
-   {const fx=$('fab').querySelector('.fi-x svg')||$('fab').querySelector('svg');if(fx){const c=fx.cloneNode(true),r=fx.getBoundingClientRect(),cs=getComputedStyle(fx),kk=$('fab').getBoundingClientRect().width/$('fab').offsetWidth||1;c.removeAttribute('class');c.style.cssText=`width:${r.width/kk*48/40}px;height:${r.height/kk*48/40}px;stroke-width:${cs.strokeWidth};color:${getComputedStyle($('fab')).color}`;K.innerHTML='';const w=document.createElement('span');w.className='slp-xi';w.appendChild(c);K.appendChild(w)}else K.innerHTML=XI}K.classList.add('isx');
+   {const fx=$('fab').querySelector('.fi-x svg')||$('fab').querySelector('svg');if(fx){const c=fx.cloneNode(true),r=fx.getBoundingClientRect(),cs=getComputedStyle(fx),kk=$('fab').getBoundingClientRect().width/$('fab').offsetWidth||1;c.removeAttribute('class');c.style.cssText=`width:${r.width/kk*48/40}px;height:${r.height/kk*48/40}px;stroke-width:${cs.strokeWidth};color:${getComputedStyle($('fab')).color}`;const w=document.createElement('span');w.className='slp-xi';w.appendChild(c);K.appendChild(w);
+    /* morph: arrow spins out while the real ✕ spins in, in sync with the move */
+    const ar=K.querySelector(':scope>svg');if(ar)ar.animate([{opacity:1,rotate:'0deg',scale:1},{opacity:0,rotate:'90deg',scale:.4}],{duration:200,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+    w.animate([{opacity:0,rotate:'-90deg',scale:.4},{opacity:1,rotate:'0deg',scale:1}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'})}}K.classList.add('isx');
    K.animate([{translate:'0px 0px',scale:1},{translate:`${dx}px ${dy}px`,scale:40/48}],{duration:230,easing:'cubic-bezier(.3,.8,.3,1)',fill:'forwards'}).finished.then(()=>{
-    ph.classList.add('slpsnap','slpin');ph.classList.remove('slidepay');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{K.getAnimations().forEach(x=>x.cancel());K.style.marginLeft='';K.innerHTML=ARW;K.classList.remove('isx');x=0;SLP.style.setProperty('--x','0px');T.style.opacity=1;ph.classList.remove('slpsnap');exiting=false}));
+    ph.classList.add('slpxf','slpin');ph.classList.remove('slidepay');
+    setTimeout(()=>{K.getAnimations().forEach(x=>x.cancel());K.style.marginLeft='';K.innerHTML=ARW;K.classList.remove('isx');x=0;SLP.style.setProperty('--x','0px');T.style.opacity=1;ph.classList.remove('slpxf');exiting=false},180);
     setTimeout(()=>ph.classList.remove('slpin'),1000)}).catch(()=>{exiting=false})}};
   requestAnimationFrame(step)};
  const set=v=>{x=v;SLP.style.setProperty('--x',v+'px');T.style.opacity=String(Math.max(0,1-v/((max||1)*.6)))};
@@ -4563,6 +4566,13 @@ body:not(.dark) #slp.busy .slp-k::after{border-color:rgba(0,0,0,.15)!important;b
 #phone.slpsnap #fab,#phone.slpsnap #fab *,#phone.slpsnap #qf #slp,#phone.slpsnap #qf #slp *{transition:none!important}
 #slp .slp-xi{animation:none!important}
 #phone.slpin #qf>*:nth-child(1){animation-delay:.05s}#phone.slpin #qf>*:nth-child(2){animation-delay:.1s}#phone.slpin #qf>*:nth-child(3){animation-delay:.15s}#phone.slpin #qf>*:nth-child(4){animation-delay:.2s}#phone.slpin #qf>*:nth-child(5){animation-delay:.25s}#phone.slpin #qf>*:nth-child(6){animation-delay:.3s}
+</style>
+
+<style>
+#slp .slp-xi{position:absolute;right:0;top:0;bottom:0;width:48px;display:grid;place-items:center}
+#slp .slp-k.isx{justify-content:flex-end!important;padding:0 14px!important}
+#phone.slpxf #fab{transition:opacity .16s ease,scale 0s!important;scale:1!important}
+#phone.slpxf #qf #slp{transition:opacity .16s ease!important}
 </style>
 
 <script>
