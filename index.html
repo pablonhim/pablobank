@@ -3206,8 +3206,8 @@ function run(q){
  pend={q};let h='';
  if(r.type==='pick'){pend={...r,q};h=`<h4>${I.user}I found 2 contacts named Johnny. Who do you mean?</h4>${r.opts.map(x=>`<button class="pick" data-pick="${x.id}"><span class="ic">${I.user}</span><span style="flex:1"><b>${x.n}</b><small>${x.ac}</small></span></button>`).join('')}<div class="rcw" style="margin-top:8px"><button class="btn ghost" data-aihome>Cancel</button></div>`}
  else if(r.type==='food'){const m=M[5];h=`<h4>${I.cup}Food spending in ${m.e}</h4><div class="big" style="font-size:28px;margin:0">${fU(50.88)}</div><p class="sub" style="margin:2px 0 0">Most of your ${m.e} spending. Coffee and the market add up!</p>
-  <div class="rev" style="margin:12px 0"><div><span>Central Market</span><b>${fR(200000)}</b></div><div><span>Morning coffee</span><b>$1.50</b></div></div><button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button>`}
- else h=`<h4>${I.spark}${esc(r.msg||'I can help with that kind of thing:')}</h4><p class="sub" style="margin:0 0 12px">${esc(r.sub||'Pay bills, send money, top up a phone, move to savings, or check your spending.')}</p><button class="btn ghost aiask" data-aihome>${I.spark}See suggestions</button>`;
+  <div class="rev" style="margin:12px 0"><div><span>Central Market</span><b>${fR(200000)}</b></div><div><span>Morning coffee</span><b>$1.50</b></div></div><div class="rcw"><button class="btn ghost" data-airep>${I.chart||I.doc||''}មើលរបាយការណ៍លម្អិត</button><button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`}
+ else h=`<h4>${I.spark}${esc(r.msg||'I can help with that kind of thing:')}</h4><p class="sub" style="margin:0 0 12px">${esc(r.sub||'Pay bills, send money, top up a phone, move to savings, or check your spending.')}</p><div class="rcw"><button class="btn ghost aiask" data-aihome>${I.spark}See suggestions</button></div>`;
  say(h,true);
 }
 function approve(){
@@ -3217,7 +3217,7 @@ function approve(){
   const p=pend,r=pay({t:txTitle(p.tg),who:p.tg.n,ac:p.tg.ac,a:p.a,c:p.c,ic:p.tg.ic,kind:p.kind});
   busy(false);if(isErr(r)){toast(r);showConfirm();return}
   S.aiDone=[p.q,...S.aiDone.filter(x=>x!==p.q)];render();
-  say(`<div class="ok"><h3>Done!</h3><p><b class="okline">${fmt(p.a,p.c)} → ${esc(p.tg.n)}</b>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div>${slipCard(S.tx.find(x=>x.id===r),document.body.classList.contains('dark'))}<div class="rcw">${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
+  say(`<div class="ok"><h3>Done!</h3><p><b class="okline">${fmt(p.a,p.c)} → ${esc(p.tg.n)}</b><br>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div>${slipCard(S.tx.find(x=>x.id===r),document.body.classList.contains('dark'))}<div class="rcw">${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
   pend=null;
  },900);
 }
@@ -3781,6 +3781,7 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
  if(g('#slipTh'))return slip(slip.s.id,slip.s.app,!slip.s.dk);
  if(g('#slipSend')){if(slip.s.app==='more'&&navigator.share){navigator.share({title:'P BANK receipt',text:'P BANK receipt'}).catch(()=>{})}toast('បានផ្ញើទៅ '+SHAPP[slip.s.app][0]+' ✓');setTimeout(closeSheet,700);return}
  if(x=g('[data-vdx]')){try{localStorage.setItem(VKEY,'1')}catch(_){}vtipSync();const w=x.closest('.vdw');if(w)w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:200,fill:'forwards'}).finished.then(()=>w.remove());return}
+ if(g('[data-airep]')){closeAI();setTimeout(()=>{S.tab='report';render();$('scr').scrollTop=0},380);return}
  if(g('[data-vdemo]')){voiceDemo();vtipSync();return}
 });
 $('wave').innerHTML=Array.from({length:16},(_,i)=>`<i style="animation-delay:${(-(i*.37)%1).toFixed(2)}s;animation-duration:${(.55+(i*7%5)/10).toFixed(2)}s"></i>`).join('');
@@ -4388,6 +4389,8 @@ html.shot #ssPill{bottom:102px}
 <style>.res.chat .bot .bav{display:none!important}</style>
 
 <style>#aib .res.chat,#aib .thr .res{padding-left:10px!important;padding-right:10px!important}</style>
+
+<style>.res.chat .ok h3{display:inline!important;margin:0 6px 0 0!important;font-size:15px!important}.res.chat .ok p{display:inline}.res.chat .ok .okline{display:inline!important;margin:0!important}.res.chat .ok{text-align:left}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
