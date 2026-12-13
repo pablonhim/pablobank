@@ -3055,13 +3055,7 @@ function flowOk(){
  const tg=cur.tg,r=pay({t:txTitle(tg),who:tg.n,ac:tg.ac,a:cur.a,c:cur.c,ic:tg.ic,kind:tg.kind});
  if(isErr(r)){toast(r);return}
  render();
- openSheet(`<div class="ok"><div class="ck">${I.check}</div><h3>Done!</h3><p>${fmt(cur.a,cur.c)} ${tg.kind==='Transfer'?'sent to':'paid to'} ${esc(tg.n)}</p><div class="two"><button class="btn ghost" data-tx="${r}">View receipt</button><button class="btn" data-close>Done</button></div></div>`);
-}
-function flowQR(){
- if(S.frozen){openSheet(head('Card is frozen')+`<p class="sub" style="margin:-4px 0 16px">QR and card payments are stopped while your card is frozen. Transfers still work.</p><button class="btn" id="cardCtl">Open card controls</button>`);return}
- cur={qr:1};
- openSheet(head('Scan QR to pay')+`<div class="cam"><div class="fr"><div class="ln"></div></div><p>Point at a KHQR code…</p></div><p class="sub" style="text-align:center">Camera is simulated in this prototype.</p>`);
- clearTimeout(flowQR.h);flowQR.h=setTimeout(()=>{if(cur&&cur.qr&&sheet.classList.contains('on'))flowAmt({n:'Kampot Noodle House',short:'Kampot Noodle House',ac:'Merchant 8841 · KHQR',ic:'cup',c:'USD',kind:'QR payment'})},1800);
+ openSheet(`<div class="ok"><div class="ck">${I.check}</div><h3>Done!</h3><p>${fmt(cur.a,cur.c)} ${tg.kind==='Transfer'?'sent to':'paid to'} ${esc(tg.n)}</p>${shareRow(r)}<div class="two"><button class="btn ghost" data-tx="${r}">View receipt</button><button class="btn" data-close>Done</button></div></div>`);
 }
 function receipt(id,fl){
  const t=S.tx.find(x=>x.id===id);if(!t)return;const inc=t.a>0;
@@ -3130,7 +3124,7 @@ function aiHome(){
  pend=null;
  const done=S.aiDone.slice(0,3).map(t=>`<button class="sg done" data-q="${esc(t)}">${I.check}${esc(t)}</button>`).join('');
  const base=window._aiBase||0;window._aiBase=0;
- $('aib').innerHTML=thr()+(THR.length?'<div class="thr-sep"></div>':'')+(done?`<div class="lbl">Done recently</div><div class="sgw">${done}</div>`:'')+`<div class="lbl">ប្រវត្តិដែលអ្នកធ្លាប់ប្រើ និង សួរខ្ញុំ</div><div class="sgw">`+DEF.map(t=>`<button class="sg" data-q="${esc(t)}">${I.spark}${esc(t)}</button>`).join('')+'</div>';
+ $('aib').innerHTML=thr()+(THR.length?'<div class="thr-sep"></div>':'')+(done?`<div class="lbl">Done recently</div><div class="sgw">${done}</div>`:'')+vchip()+`<div class="lbl">ប្រវត្តិដែលអ្នកធ្លាប់ប្រើ និង សួរខ្ញុំ</div><div class="sgw">`+DEF.map(t=>`<button class="sg" data-q="${esc(t)}">${I.spark}${esc(t)}</button>`).join('')+'</div>';
  $('aib').querySelectorAll(':scope>.lbl,:scope>.sgw .sg').forEach((el,i)=>{el.classList.add('pop');el.style.animationDelay=(base+i*.045).toFixed(3)+'s'});
  if(THR.length)aiScroll();
 }
@@ -3138,6 +3132,7 @@ function openAI(q){clearTimeout(window._aiOutT);$('phone').classList.remove('aio
 function closeAI(){if($('phone').classList.contains('aibusy'))return;$('ai').classList.remove('on');const ph=$('phone');ph.classList.add('aiout');clearTimeout(window._aiOutT);window._aiOutT=setTimeout(()=>ph.classList.remove('aiout'),950);ph.classList.remove('aion');$('fab').setAttribute('aria-label','Open AI assistant');if(!sheet.classList.contains('on'))back.classList.remove('on');clearTimeout(window._aurT);window._aurT=setTimeout(()=>AUR.stop(),400);stopMic();$('qi').blur()}
 const mk=(tg,a,c)=>({type:'act',tg,a,c,kind:tg.kind});
 function parse(raw){
+ raw=raw.replace(/[០-៩]/g,d=>'០១២៣៤៥៦៧៨៩'.indexOf(d));
  const t=raw.toLowerCase(),nm=t.match(/(\d[\d,]*(?:\.\d+)?)\s*(%)?/);
  const a=nm?parseFloat(nm[1].replace(/,/g,'')):null,pct=nm&&nm[2];
  const c=/៛|riel|រៀល|ខ្មែរ|khr/.test(t)?'KHR':/\$|usd|dollar|ដុល្លារ/.test(t)?'USD':(a>=1000?'KHR':'USD');
@@ -3146,7 +3141,8 @@ function parse(raw){
  if(/ភ្លើង|electric|edc/.test(t))return mk(BL.edc,a||640000,nm?c:'KHR');
  if(/water|ទឹក/.test(t))return mk(BL.water,a||48000,nm?c:'KHR');
  if(/កាត|ទូរស័ព្ទ|top.?up|phone|mobile|បញ្ចូល/.test(t)){const cr=CARR.find(x=>t.includes(x.n.toLowerCase()));return mk(cr?{...BL.cell,n:cr.n+' Prepaid',short:cr.n+' top-up',ac:cr.num}:BL.cell,a||1.5,c)}
- if(/ផ្ញើ|ផ្ទេរ|send|transfer|johnny|ចន្នី|dara|sreymom/.test(t)){
+ if(/ម្តាយ|ម្ដាយ|ម៉ាក់|\bmom\b/.test(t)){if(!a)return{type:'help',msg:'How much should I send to ម្តាយ?',sub:'Try "វេរ ១៥ ដុល្លារ ឲ្យម្តាយ".'};return mk(MOM,a,c)}
+ if(/វេរ|ផ្ញើ|ផ្ទេរ|send|transfer|johnny|ចន្នី|dara|sreymom/.test(t)){
   let ct=CT.find(x=>t.includes(x.n.toLowerCase()));
   if(!ct&&/johnny|ចន្នី/.test(t))return{type:'pick',a,c,opts:CT.filter(x=>/JOHNNY/.test(x.n))};
   if(!ct)ct=/dara/.test(t)?CT[2]:/sreymom/.test(t)?CT[3]:null;
@@ -3203,10 +3199,10 @@ function showEdit(){
  <div class="cfrow" style="margin-top:14px"><button class="btn ghost ibtn" id="eBack" title="Back" aria-label="Back"><span class="flip">${I.arrow}</span></button><span class="cfgap"></span><button class="btn ibtn" id="eSave" title="Save" aria-label="Save">${I.check}</button></div>`);
 }
 function run(q){
- q=q.trim();if(!q)return;
+ q=q.trim();if(!q)return;const vo=VOICE.on;VOICE.on=0;
  freezeCur('');
  const r=parse(q);$('qi').value='';
- if(r.type==='act'){pend={...prep(r),q};showConfirm(true);return}
+ if(r.type==='act'){pend={...prep(r),q};if(vo){pend.voice=1;pend.note='🎙 បានស្តាប់ពីសំឡេង — ចុច ✓ ម្តងដើម្បីបង់ (Face ID)'}showConfirm(true);return}
  pend={q};let h='';
  if(r.type==='pick'){pend={...r,q};h=`<h4>${I.user}I found 2 contacts named Johnny. Who do you mean?</h4>${r.opts.map(x=>`<button class="pick" data-pick="${x.id}"><span class="ic">${I.user}</span><span style="flex:1"><b>${x.n}</b><small>${x.ac}</small></span></button>`).join('')}<div class="rcw" style="margin-top:8px"><button class="btn ghost" data-aihome>Cancel</button></div>`}
  else if(r.type==='food'){const m=M[5];h=`<h4>${I.cup}Food spending in ${m.e}</h4><div class="big" style="font-size:28px;margin:0">${fU(50.88)}</div><p class="sub" style="margin:2px 0 0">Most of your ${m.e} spending. Coffee and the market add up!</p>
@@ -3215,12 +3211,13 @@ function run(q){
  say(h,true);
 }
 function approve(){
+ if(pend&&pend.voice&&!pend.bio){pend.bio=1;bio(approve);return}
  const b=$('approve');if(!pend||!b)return;b.disabled=true;b.innerHTML='<span class="spin"></span>';busy(true);
  setTimeout(()=>{
   const p=pend,r=pay({t:txTitle(p.tg),who:p.tg.n,ac:p.tg.ac,a:p.a,c:p.c,ic:p.tg.ic,kind:p.kind});
   busy(false);if(isErr(r)){toast(r);showConfirm();return}
   S.aiDone=[p.q,...S.aiDone.filter(x=>x!==p.q)];render();
-  say(`<div class="ok"><h3>Done!</h3><p>${fmt(p.a,p.c)} → ${esc(p.tg.n)}<br>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div><div class="rcw"><button class="btn ghost" data-rcai="${r}">${I.doc||''}Receipt</button><button class="btn ghost" data-aihome>${I.spark}Ask something else</button></div>`);
+  say(`<div class="ok"><h3>Done!</h3><p>${fmt(p.a,p.c)} → ${esc(p.tg.n)}<br>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div><div class="rcw"><button class="btn ghost" data-rcai="${r}">${I.doc||''}Receipt</button><button class="btn ghost" data-aihome>${I.spark}Ask something else</button></div>${shareRow(r)}`);
   pend=null;
  },900);
 }
@@ -3231,7 +3228,7 @@ function startMic(){recOn=true;recT0=performance.now();$('micBtn').classList.add
 function endMic(){
  if(!recOn)return;const held=performance.now()-recT0;stopMic();
  if(held<700){toast('Hold a little longer to talk');return}
- const q=DEF[Math.floor(Math.random()*DEF.length)];$('qi').value=q;setTimeout(()=>run(q),250);
+ const q=VOICE.q;VOICE.on=1;$('qi').value=q;setTimeout(()=>run(q),250);
 }
 $('micBtn').addEventListener('pointerdown',e=>{recTap=true;clearTimeout(recHold);recHold=setTimeout(()=>{recTap=false;startMic()},220);try{$('micBtn').setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel'].forEach(ev=>$('micBtn').addEventListener(ev,()=>{clearTimeout(recHold);if(recOn)endMic()}));
@@ -3701,6 +3698,60 @@ function profCloseFx(){
  document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea'))setTimeout(q,250)});
  document.addEventListener('focusout',()=>setTimeout(q,250));
 })();
+/* ---------- SEA features: voice pay · screenshot pay · ASEAN QR · slip share ---------- */
+const VOICE={on:0,q:'វេរ ១៥ ដុល្លារ ឲ្យម្តាយ'};
+const MOM={...CT[3],n:'ម្តាយ (CHAN SREYMOM)'};
+const vchip=()=>`<button class="vdemo" data-vdemo>${I.mic}<span><b>សាកល្បងបង់ប្រាក់ដោយសំឡេង</b><small>ចុច ឬ សង្កត់ 🎙 ហើយនិយាយ «${VOICE.q}»</small></span><i class="vw">${'<i></i>'.repeat(7)}</i></button>`;
+function voiceDemo(){if(recOn)return;startMic();$('qi').placeholder='កំពុងស្តាប់…';const q=VOICE.q;let i=0;const t=setInterval(()=>{$('qi').value=q.slice(0,++i);if(i>=q.length)clearInterval(t)},Math.round(1400/q.length));setTimeout(()=>{clearInterval(t);stopMic();VOICE.on=1;run(q)},2100)}
+function bio(cb){const o=document.createElement('div');o.className='bio';o.innerHTML='<div class="bioc"><svg viewBox="0 0 48 48"><path d="M4 14V8a4 4 0 0 1 4-4h6M34 4h6a4 4 0 0 1 4 4v6M44 34v6a4 4 0 0 1-4 4h-6M14 44H8a4 4 0 0 1-4-4v-6M17 18v4M31 18v4M24 18v8h-2M18 32q6 5 12 0"/></svg><b>Face ID</b></div>';$('phone').appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));setTimeout(()=>o.classList.add('ok'),700);setTimeout(()=>{o.classList.remove('on');setTimeout(()=>o.remove(),250);cb()},1100)}
+function miniQR(seed,px){let h=7;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296;let d='';const F=(x,y)=>x<8&&y<8||x>12&&y<8||x<8&&y>12;for(let y=0;y<21;y++)for(let x=0;x<21;x++)if(!F(x,y)&&r()<.47)d+=`M${x} ${y}h1v1h-1z`;const fd=(x,y)=>`M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5zM${x+2} ${y+2}h3v3h-3z`;return `<svg viewBox="-1.5 -1.5 24 24" width="${px}" height="${px}"><rect x="-1.5" y="-1.5" width="24" height="24" fill="#fff"/><path fill="#111" fill-rule="evenodd" d="${fd(0,0)}${fd(14,0)}${fd(0,14)}${d}"/></svg>`}
+/* cross-border ASEAN QR */
+const XQR={kh:{f:'🇰🇭',n:'KHQR'},th:{f:'🇹🇭',n:'PromptPay',cty:'ថៃ',m:'Jay Fai Kitchen · Bangkok',cc:'THB',sym:'฿',amt:350,r:34.1},vn:{f:'🇻🇳',n:'VietQR',cty:'វៀតណាម',m:'Phở Thìn · Hà Nội',cc:'VND',sym:'₫',amt:120000,r:25400},my:{f:'🇲🇾',n:'DuitNow',cty:'ម៉ាឡេស៊ី',m:'Village Park · Kuala Lumpur',cc:'MYR',sym:'RM',amt:28.5,r:4.42},id:{f:'🇮🇩',n:'QRIS',cty:'ឥណ្ឌូនេស៊ី',m:'Kopi Kenangan · Jakarta',cc:'IDR',sym:'Rp',amt:45000,r:16250}};
+const fL=(v,x)=>{const z=x.cc==='VND'||x.cc==='IDR'?0:2;return x.sym+(x.sym.length>1?' ':'')+v.toLocaleString('en-US',{minimumFractionDigits:z,maximumFractionDigits:z})};
+function flowQR(k){
+ if(S.frozen){openSheet(head('Card is frozen')+`<p class="sub" style="margin:-4px 0 16px">QR and card payments are stopped while your card is frozen. Transfers still work.</p><button class="btn" id="cardCtl">Open card controls</button>`);return}
+ k=typeof k==='string'&&XQR[k]?k:'kh';cur={qr:1,x:k};
+ openSheet(head('Scan QR to pay')+`<div class="xqr">${Object.entries(XQR).map(([id,x])=>`<button data-xqr="${id}" class="${id===k?'on':''}"><i>${x.f}</i>${x.n}</button>`).join('')}</div><div class="cam"><div class="fr"><div class="ln"></div></div><p>Point at a ${XQR[k].n} code…</p></div><p class="sub" style="text-align:center;margin:0 0 12px">ស្គាល់ QR ទូទាំងអាស៊ាន ដោយស្វ័យប្រវត្តិ · Camera is simulated</p><button class="ssdemo" id="ssDemo">${I.qr}សាកល្បង៖ ថតអេក្រង់ដែលមាន QR</button>`);
+ clearTimeout(flowQR.h);flowQR.h=setTimeout(()=>{if(cur&&cur.qr&&sheet.classList.contains('on'))k==='kh'?flowAmt({n:'Kampot Noodle House',short:'Kampot Noodle House',ac:'Merchant 8841 · KHQR',ic:'cup',c:'USD',kind:'QR payment'}):xConfirm(k)},k==='kh'?1800:1300);
+}
+function xConfirm(k){
+ const x=XQR[k];let r=x.r;cur={xq:k,xw:'USD',tg:{n:x.m,short:x.m,ac:x.n+' · '+x.cty,ic:'globe',kind:'QR payment'}};
+ openSheet(head('បង់ប្រាក់ឆ្លងដែន')+`<div class="xhd"><span class="xflag">${x.f}</span><div><b>${esc(x.m)}</b><small>${x.n} · ${x.cty} · ស្គាល់ដោយស្វ័យប្រវត្តិ</small></div></div><div class="xamt">${fL(x.amt,x)}</div><div id="xbox"></div><div class="xwseg"><button data-xw="USD">ពីគណនី USD</button><button data-xw="KHR">ពីគណនី រៀល</button></div><div class="err" id="xerr"></div><div class="two"><button class="btn ghost" data-close>Cancel</button><button class="btn kh" id="xPay">បង់ប្រាក់</button></div>`);
+ const draw=xConfirm.draw=()=>{const b=$('xbox');if(!b)return false;const usd=x.amt/r,a=cur.xw==='USD'?Math.round(usd*100)/100:Math.round(usd*RATE/100)*100;cur.a=a;cur.c=cur.xw;
+  b.innerHTML=`<div class="rev"><div><span><i class="live"></i>អត្រាប្តូរប្រាក់ផ្ទាល់</span><b>1 USD = ${r.toLocaleString('en-US',{maximumFractionDigits:2})} ${x.cc}</b></div><div><span>កាត់ពីកាបូប</span><b>${fmt(a,cur.c)}</b></div><div><span>${cur.c==='USD'?'ស្មើនឹង':'ស្មើនឹង'}</span><b>≈ ${cur.c==='USD'?fR(Math.round(usd*RATE/100)*100):fU(usd)}</b></div><div><span>Fee</span><b>$0.00</b></div></div>`;
+  document.querySelectorAll('[data-xw]').forEach(e=>e.classList.toggle('on',e.dataset.xw===cur.xw));$('xerr').textContent='';return true};
+ draw();clearInterval(xConfirm.t);xConfirm.t=setInterval(()=>{r=x.r*(1+(Math.random()-.5)*.004);if(!draw())clearInterval(xConfirm.t)},1600);
+}
+function xPay(){const e=check(cur.a,cur.c,'QR payment');if(e){$('xerr').textContent=e;return}clearInterval(xConfirm.t);bio(flowOk)}
+/* screenshot-to-pay pill */
+const SSM={n:'Brown Coffee · BKK1',short:'Brown Coffee',ac:'Merchant 2291 · KHQR',ic:'cup',c:'USD',kind:'QR payment'};
+function ssPill(on){let p=$('ssPill');if(!p){p=document.createElement('div');p.id='ssPill';p.innerHTML=`<span class="sst">${miniQR('brown',34)}</span><span class="ssx"><b>រកឃើញ QR ថ្មី — បង់ប្រាក់ឥឡូវនេះ?</b><small>ពីរូបថតអេក្រង់ · ${SSM.short} · $3.75</small></span><button id="ssPay">បង់ប្រាក់</button><button id="ssX" aria-label="Dismiss">${I.x}</button>`;sheet.after(p)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.toggle('on',on)))}
+function ssGo(){ssPill(false);cur={tg:SSM,a:3.75,c:'USD'};openSheet(head('Check and confirm')+`<p class="sub ssfrom">${I.qr}បានអានពីរូបថតអេក្រង់ — មិនចាំបាច់ស្កេន</p>`+revRows(SSM,3.75,'USD')+`<div class="two"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="conf">Confirm</button></div>`)}
+function ssDemo(){closeSheet();setTimeout(()=>{toast('📸 បានថតអេក្រង់ — កំពុងរក QR…');setTimeout(()=>ssPill(true),900)},350)}
+addEventListener('load',()=>setTimeout(()=>{if(!document.documentElement.classList.contains('shot')&&!sheet.classList.contains('on')&&!$('phone').classList.contains('aion'))ssPill(true)},4500));
+/* slip-to-chat share */
+const SHAPP={tg:['Telegram','#2aabee',sv('<path d="M21 4 3 11l6 2.5L19 7l-8 8 6 5z"/>')],ms:['Messenger','#8b5cf6',sv('<path d="M12 3C7 3 3 6.6 3 11.2c0 2.5 1.2 4.7 3 6.2V21l3.2-1.8c.9.3 1.8.4 2.8.4 5 0 9-3.6 9-8.2S17 3 12 3z"/><path d="m7.5 13 3-3 2.5 2 3.5-3"/>')]};
+const shareRow=id=>`<div class="slipRow"><span>ផ្ញើវិក្កយបត្រទៅ</span>${Object.entries(SHAPP).map(([k,a])=>`<button data-slip="${id}" data-app="${k}"><i style="background:${a[1]}">${a[2]}</i>${a[0]}</button>`).join('')}</div>`;
+function slip(id,app,dk){
+ const t=S.tx.find(x=>x.id===id);if(!t)return;const A=SHAPP[app],first=!slip.s||slip.s.id!==id||slip.s.app!==app;dk=dk==null?document.body.classList.contains('dark'):dk;slip.s={id,app,dk};
+ const ref=(t.ref||('PB'+String(id).replace(/\W/g,'').toUpperCase().padStart(8,'0'))).slice(-10);
+ openSheet(head('វិក្កយបត្រ')+`<div class="slip${dk?' dk':''}"><div class="sl-h"><b>P BANK</b><span>✓ បង់ប្រាក់ជោគជ័យ</span></div><div class="sl-a">−${fmt(Math.abs(t.a),t.c)}</div><div class="sl-r"><span>ទៅ</span><b>${esc(t.who)}</b></div><div class="sl-r"><span>ពី</span><b>${esc(SRC(t.c))}</b></div><div class="sl-r"><span>ពេលវេលា</span><b>${esc(t.d)}, ${esc(t.time)}</b></div><div class="sl-r"><span>លេខយោង</span><b>${ref}</b></div><div class="sl-v">${miniQR(ref,48)}<small>ស្កេនដើម្បីផ្ទៀងផ្ទាត់ភាពត្រឹមត្រូវ<br><b>pbank.app/v/${ref.slice(-6)}</b></small></div></div><div class="two"><button class="btn ghost" id="slipTh">${dk?I.sun:I.moon} ${dk?'ភ្លឺ':'ងងឹត'}</button><button class="btn kh" id="slipSend" style="background:${A[1]};color:#fff">ផ្ញើទៅ ${A[0]}</button></div>`);
+ if(first){try{navigator.clipboard&&navigator.clipboard.writeText(`P BANK ✓ ${fmt(Math.abs(t.a),t.c)} → ${t.who} · ${t.d}, ${t.time} · Ref ${ref} · pbank.app/v/${ref.slice(-6)}`).catch(()=>{})}catch(_){}toast('បានចម្លងវិក្កយបត្រ ✓')}
+}
+document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
+ if(x=g('[data-xqr]'))return flowQR(x.dataset.xqr);
+ if(x=g('[data-xw]')){cur.xw=x.dataset.xw;xConfirm.draw&&xConfirm.draw();return}
+ if(g('#xPay'))return xPay();
+ if(g('#ssDemo'))return ssDemo();
+ if(g('#ssPay'))return ssGo();
+ if(g('#ssX'))return ssPill(false);
+ if(x=g('[data-slip]'))return slip(x.dataset.slip,x.dataset.app);
+ if(g('#slipTh'))return slip(slip.s.id,slip.s.app,!slip.s.dk);
+ if(g('#slipSend')){toast('បានផ្ញើទៅ '+SHAPP[slip.s.app][0]+' ✓');setTimeout(closeSheet,700);return}
+ if(g('[data-vdemo]'))return voiceDemo();
+});
+$('wave').innerHTML=Array.from({length:16},(_,i)=>`<i style="animation-delay:${(-(i*.37)%1).toFixed(2)}s;animation-duration:${(.55+(i*7%5)/10).toFixed(2)}s"></i>`).join('');
+
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
 const phRect=el=>{const p=$('phone').getBoundingClientRect(),r=el.getBoundingClientRect(),k=window.__phScale||1;return {l:(r.left-p.left)/k,t:(r.top-p.top)/k,w:r.width/k,h:r.height/k}};
@@ -4107,6 +4158,51 @@ body.dark :is(#actPill,#topPill,#logo,#avatar).gs-fallback{background:linear-gra
 #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .1)!important;backdrop-filter:url(#pillGlass) saturate(1.4)!important;box-shadow:0 0 2px 1px rgba(0,0,0,.14) inset,0 0 10px 4px rgba(0,0,0,.07) inset,0 4px 16px rgba(17,17,26,.06),0 8px 24px rgba(17,17,26,.06)!important}
 body.dark #phone.pg-profile #topPill.gs-svg{background:hsl(0 0% 100% / .04)!important;box-shadow:0 0 2px 1px rgba(255,255,255,.35) inset,0 0 10px 4px rgba(255,255,255,.14) inset,0 8px 24px rgba(0,0,0,.4)!important}
 </style>
+<style>
+/* ---------- SEA features ---------- */
+.wave{gap:3px!important}.wave i{height:24px!important;width:3px!important;transform-origin:center;animation-name:wv2!important;animation-timing-function:ease-in-out!important;animation-iteration-count:infinite!important;animation-direction:alternate!important}
+@keyframes wv2{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+.vdemo{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:18px;padding:11px 13px;margin:2px 0 12px;background:rgba(31,207,120,.13);color:var(--ink);font:inherit;cursor:pointer}
+.vdemo>svg{width:22px;height:22px;color:#1fcf78;flex:none}.vdemo>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.vdemo b{font-size:13.5px}.vdemo small{font-size:12px;opacity:.7}
+.vdemo .vw{display:flex;gap:2.5px;align-items:center;height:22px;flex:none}.vdemo .vw i{width:3px;height:20px;border-radius:2px;background:#1fcf78;animation:wv2 .8s ease-in-out infinite alternate}
+.vdemo .vw i:nth-child(2n){animation-delay:-.3s}.vdemo .vw i:nth-child(3n){animation-delay:-.55s;animation-duration:.65s}
+.bio{position:absolute;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.22);opacity:0;transition:opacity .2s;pointer-events:none;border-radius:inherit}
+.bio.on{opacity:1}.bioc{width:128px;height:128px;border-radius:30px;background:rgba(28,28,30,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:grid;place-items:center;align-content:center;gap:8px;color:#fff;transform:scale(.9);transition:transform .3s cubic-bezier(.2,1.3,.3,1)}
+.bio.on .bioc{transform:none}.bioc svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}.bio.ok .bioc svg{stroke:#1fcf78}.bioc b{font:600 13px "Google Sans",system-ui}
+.xqr{display:flex;gap:6px;overflow-x:auto;margin:0 -2px 12px;padding:2px;scrollbar-width:none}.xqr::-webkit-scrollbar{display:none}
+.xqr button{flex:none;display:flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:7px 11px;font:600 12px "Google Sans",system-ui;background:rgba(127,127,127,.14);color:var(--ink);cursor:pointer}
+.xqr button.on{background:#1fcf78;color:#04140b}.xqr i{font-style:normal;font-size:14px}
+.ssdemo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1px dashed rgba(127,127,127,.45);background:none;color:var(--ink);border-radius:14px;padding:11px;font:inherit;font-size:13px;cursor:pointer}.ssdemo svg{width:16px;height:16px}
+.xhd{display:flex;gap:12px;align-items:center}.xflag{font-size:28px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(127,127,127,.12);flex:none}.xhd b{display:block;font-size:15px}.xhd small{font-size:12px;color:var(--mute)}
+.xamt{font:700 34px "Google Sans",system-ui;margin:14px 0 6px;letter-spacing:-.5px}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1fcf78;margin-right:6px;vertical-align:middle;animation:livep 1.2s ease-in-out infinite}@keyframes livep{50%{opacity:.25}}
+.xwseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px}.xwseg button{border:0;border-radius:12px;padding:10px;font:inherit;font-size:13px;background:rgba(127,127,127,.12);color:var(--ink);cursor:pointer}.xwseg button.on{background:var(--ink);color:var(--bg)}
+#ssPill{position:absolute;right:12px;bottom:72px;z-index:37;display:flex;align-items:center;gap:9px;max-width:calc(100% - 24px);padding:7px;border-radius:22px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 10px 26px -12px rgba(0,0,0,.3);color:var(--ink);opacity:0;transform:translateY(14px) scale(.96);transform-origin:100% 100%;pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1.25,.3,1)}
+body.dark #ssPill{background:rgba(44,44,48,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 10px 26px -12px rgba(0,0,0,.6)}
+#ssPill.on{opacity:1;transform:none;pointer-events:auto}
+#sheet.on~#ssPill,#phone.aion #ssPill,#phone.subpg #ssPill{opacity:0!important;pointer-events:none!important;transform:translateY(14px) scale(.96)!important}
+.sst{width:40px;height:40px;border-radius:11px;overflow:hidden;flex:none;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.ssx{display:flex;flex-direction:column;gap:1px;min-width:0}.ssx b{font-size:12.5px;line-height:1.35}.ssx small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ssPay{border:0;border-radius:15px;padding:9px 13px;background:#1fcf78;color:#04140b;font-family:inherit;font-weight:600;font-size:12.5px;flex:none;cursor:pointer}
+#ssX{border:0;background:none;color:var(--mute);width:24px;height:24px;display:grid;place-items:center;flex:none;padding:0;cursor:pointer}#ssX svg{width:14px;height:14px}
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){#ssPill{bottom:calc(max(10px,calc(env(safe-area-inset-bottom) - 6px)) + 58px)}}
+html.shot #ssPill{bottom:86px}
+.ssfrom{display:flex;align-items:center;gap:6px;margin:-6px 0 8px}.ssfrom svg{width:14px;height:14px;color:#1fcf78}
+.slipRow{display:flex;align-items:center;gap:6px;margin:14px 0 2px;padding:9px 10px 9px 12px;border-radius:16px;background:rgba(127,127,127,.1);font-size:12.5px;flex-wrap:wrap}
+.slipRow>span{flex:1;color:var(--mute);text-align:left;white-space:nowrap}
+.slipRow button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:5px 10px 5px 5px;background:rgba(127,127,127,.14);color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.slipRow i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff}.slipRow i svg{width:12px;height:12px}
+.slip{margin:2px 0 14px;border-radius:22px;padding:18px;background:#fff;color:#111;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 40px -22px rgba(0,0,0,.35);animation:slipIn .5s cubic-bezier(.2,1.2,.3,1);text-align:left;transition:background .3s,color .3s}
+.slip.dk{background:#17181b;color:#f2f3f5;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 40px -22px rgba(0,0,0,.6)}
+.sl-h{display:flex;justify-content:space-between;align-items:center;font-size:12px}.sl-h b{font:800 14px "Google Sans",system-ui;letter-spacing:.6px}.sl-h span{color:#1fcf78;font-weight:600}
+.sl-a{font:700 32px "Google Sans",system-ui;margin:14px 0 10px;letter-spacing:-.5px}
+.sl-r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px dashed rgba(127,127,127,.3);font-size:12.5px}.sl-r span{opacity:.6;flex:none}.sl-r b{font-weight:600;text-align:right}
+.sl-v{display:flex;align-items:center;gap:12px;margin-top:4px;padding-top:12px;border-top:1px dashed rgba(127,127,127,.3);font-size:11.5px}.sl-v svg{border-radius:6px;flex:none;box-shadow:0 0 0 1px rgba(127,127,127,.25)}.sl-v small{opacity:.75;line-height:1.5}
+#slipTh,#slipSend{display:flex;align-items:center;justify-content:center;gap:6px}#slipTh svg{width:16px;height:16px;flex:none}
+.ssx b{font-size:12px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes slipIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+</style>
+
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
 (()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;
