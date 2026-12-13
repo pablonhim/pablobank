@@ -3275,7 +3275,7 @@ setTimeout(()=>{
   $('phone').classList.toggle('slidepay',on);
   if(!on){done=false;SLP.classList.remove('busy');SLP.classList.add('ret');set(0);return}
   if(done)return;const e=check(pend.a,pend.c,pend.kind);SLP.classList.toggle('dis',!!e);T.firstChild.textContent=e?'មិនអាចបង់បាន':`អូសដើម្បីបង់ ${fmt(pend.a,pend.c)} →`;SLP.classList.add('ret');set(0)};
- K.addEventListener('pointerdown',e=>{if(SLP.classList.contains('dis')||done)return;const k=SLP.getBoundingClientRect().width/SLP.offsetWidth||1;max=SLP.clientWidth-40;drag={sx:e.clientX,x0:x,k};SLP.classList.remove('ret');try{K.setPointerCapture(e.pointerId)}catch(_){}});
+ K.addEventListener('pointerdown',e=>{if(SLP.classList.contains('dis')||done)return;const k=SLP.getBoundingClientRect().width/SLP.offsetWidth||1;max=SLP.clientWidth-48;drag={sx:e.clientX,x0:x,k};SLP.classList.remove('ret');try{K.setPointerCapture(e.pointerId)}catch(_){}});
  K.addEventListener('pointermove',e=>{if(!drag)return;set(Math.max(0,Math.min(max,drag.x0+(e.clientX-drag.sx)/drag.k)))});
  ['pointerup','pointercancel'].forEach(t=>K.addEventListener(t,()=>{if(!drag)return;drag=null;SLP.classList.add('ret');
   if(x>=max*.9){done=true;doneAp=$('approve');set(max);SLP.classList.add('busy');if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}setTimeout(approve,120)}else set(0)}));
@@ -4521,6 +4521,22 @@ body:not(.dark) #slp .slp-t span{background:linear-gradient(90deg,rgba(28,30,33,
 #slp.busy .slp-k::after{border-color:rgba(0,0,0,.2)!important;border-top-color:var(--sko)!important}
 body:not(.dark) #slp.busy .slp-k::after{border-color:rgba(255,255,255,.3)!important;border-top-color:#fff!important}
 </style>
+
+<style>
+/* slide to pay: white glass knob that nearly fills the bar */
+#slp{top:3px!important;bottom:3px!important;left:3px!important;right:3px!important;background:rgba(255,255,255,.06)!important}
+body:not(.dark) #slp{background:rgba(0,0,0,.04)!important}
+#slp .slp-k{width:calc(48px + var(--x,0px))!important;height:100%!important;padding:0 14px!important;
+ background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.18))!important;color:#fff!important;
+ -webkit-backdrop-filter:blur(12px) saturate(1.8);backdrop-filter:blur(12px) saturate(1.8);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.35),0 8px 20px -8px rgba(0,0,0,.5)!important}
+body:not(.dark) #slp .slp-k{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7))!important;color:#1c1e21!important;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(0,0,0,.08),0 8px 20px -8px rgba(0,0,0,.3)!important}
+#slp .slp-t{padding-left:52px!important}
+#slp.busy .slp-k::after{right:15px!important;border-color:rgba(255,255,255,.35)!important;border-top-color:#fff!important}
+body:not(.dark) #slp.busy .slp-k::after{border-color:rgba(0,0,0,.15)!important;border-top-color:#1c1e21!important}
+</style>
+
+<style>#qf #slp{top:3px!important;bottom:auto!important;height:48px!important}#qf #slp .slp-k{height:48px!important}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
