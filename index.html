@@ -3217,7 +3217,7 @@ function approve(){
   const p=pend,r=pay({t:txTitle(p.tg),who:p.tg.n,ac:p.tg.ac,a:p.a,c:p.c,ic:p.tg.ic,kind:p.kind});
   busy(false);if(isErr(r)){toast(r);showConfirm();return}
   S.aiDone=[p.q,...S.aiDone.filter(x=>x!==p.q)];render();
-  say(`<div class="ok"><h3>Done!</h3><p><b class="okline">${fmt(p.a,p.c)} → ${esc(p.tg.n)}</b>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div><div class="rcw"><button class="btn ghost" data-rcai="${r}">${I.doc||''}Receipt</button>${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
+  say(`<div class="ok"><h3>Done!</h3><p><b class="okline">${fmt(p.a,p.c)} → ${esc(p.tg.n)}</b>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div>${slipCard(S.tx.find(x=>x.id===r),document.body.classList.contains('dark'))}<div class="rcw">${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
   pend=null;
  },900);
 }
@@ -4370,6 +4370,8 @@ html.shot #ssPill{bottom:102px}
 .vt-n{position:absolute;bottom:-6px;left:calc(var(--nx,80%) - 7px);width:14px;height:14px;background:#0e9f5c;transform:rotate(45deg);border-radius:0 0 3px 0}
 .ai .aur{transition:opacity .6s}.ai.on.convo .aur{opacity:0;transition:opacity .6s}
 </style>
+
+<style>.res.chat .bot .bmsg{margin-right:34px}.res.chat .bmsg .slip{margin:10px 0 12px}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
