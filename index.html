@@ -3208,7 +3208,7 @@ function run(q){
  q=q.trim();if(!q)return;const vo=VOICE.on;VOICE.on=0;
  freezeCur('');
  const r=parse(q);$('qi').value='';
- if(r.type==='act'){pend={...prep(r),q};if(vo){pend.voice=1;pend.note='🎙 បានស្តាប់ពីសំឡេង — ចុច ✓ ម្តងដើម្បីបង់ (Face ID)'}showConfirm(true);return}
+ if(r.type==='act'){pend={...prep(r),q};if(vo){pend.voice=1;pend.note='🎙 បានស្តាប់ពីសំឡេង — ចុច ✓ ដើម្បីបង់ (Face ID)'}showConfirm(true);return}
  pend={q};let h='';
  if(r.type==='pick'){pend={...r,q};h=`<h4>${I.user}I found 2 contacts named Johnny. Who do you mean?</h4>${r.opts.map(x=>`<button class="pick" data-pick="${x.id}"><span class="ic">${I.user}</span><span style="flex:1"><b>${x.n}</b><small>${x.ac}</small></span></button>`).join('')}<div class="rcw" style="margin-top:8px"><button class="btn ghost" data-aihome>Cancel</button></div>`}
  else if(r.type==='food'){const m=M[5];h=`<h4>${I.cup}Food spending in ${m.e}</h4><div class="big" style="font-size:28px;margin:0">${fU(50.88)}</div><p class="sub" style="margin:2px 0 0">Most of your ${m.e} spending. Coffee and the market add up!</p>
@@ -3217,7 +3217,7 @@ function run(q){
  say(h,true);
 }
 function approve(){
- if(pend&&pend.voice&&!pend.bio){pend.bio=1;bio(approve);return}
+ if(pend&&!pend.bioOk){if(!$('approve')||$('approve').disabled)return;pend.bioOk=1;bio(approve);return}if(pend)pend.bioOk=0;
  const b=$('approve');if(!pend||!b)return;b.disabled=true;b.innerHTML='<span class="spin"></span>';busy(true);
  setTimeout(()=>{
   const p=pend,r=pay({t:txTitle(p.tg),who:p.tg.n,ac:p.tg.ac,a:p.a,c:p.c,ic:p.tg.ic,kind:p.kind});
