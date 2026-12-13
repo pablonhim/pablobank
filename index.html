@@ -2807,8 +2807,12 @@ const cmpU=v=>'$'+(v>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+'K':Math.round
 function lineChart(list,off,shw){
  const W=600,H=160,n=list.length,pt=10,pb=10,mx=Math.max(...list.map(x=>Math.max(shw==='out'?0:x.i,shw==='in'?0:x.o)))||1;
  const X=i=>n>1?i/(n-1)*W:W/2,Y=v=>H-pb-(v/mx)*(H-pt-pb);
- const path=vals=>{const P=vals.map((v,i)=>[X(i),Y(v)]);let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
-  d+=` C${p1[0]+(p2[0]-p0[0])/14},${p1[1]+(p2[1]-p0[1])/14} ${p2[0]-(p3[0]-p1[0])/14},${p2[1]-(p3[1]-p1[1])/14} ${p2[0]},${p2[1]}`}return d};
+ const path=vals=>{const P=vals.map((v,i)=>[X(i),Y(v)]),N=P.length;if(N<2)return `M${P[0][0]},${P[0][1]}`;
+  /* monotone cubic (Fritsch–Carlson): smooth, no overshoot */
+  const dx=[],m=[],t=[];for(let i=0;i<N-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/dx[i]}
+  t[0]=m[0];t[N-1]=m[N-2];for(let i=1;i<N-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<N-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<N-1;i++){const h=dx[i]/3;d+=` C${P[i][0]+h},${P[i][1]+t[i]*h} ${P[i+1][0]-h},${P[i+1][1]-t[i+1]*h} ${P[i+1][0]},${P[i+1][1]}`}return d};
  const sel=S.sel-off,ser=[];
  if(shw!=='out')ser.push(['i','var(--gin)','#fff',list.map(x=>x.i)]);
  if(shw!=='in')ser.push(['o','var(--gout)','#ff6b6b',list.map(x=>x.o)]);
@@ -4425,7 +4429,7 @@ html.shot #ssPill{bottom:102px}
 
 <style>#aib .res.chat .sl-a{font-size:32px!important;font-weight:300!important;letter-spacing:-.5px!important;margin:14px 0 10px!important}</style>
 
-<style>:root{--gin:#fff;--gout:#ff6b6b}body:not(.dark){--gin:#1c1e21;--gout:#e5484d}.lchart .ld{width:6px!important;height:6px!important;box-shadow:0 0 0 1.5px var(--card)!important}.lchart .ld.on{width:13px!important;height:13px!important;box-shadow:0 0 0 2px var(--card),0 0 12px 2px color-mix(in srgb,var(--c) 60%,transparent)!important}</style>
+<style>:root{--gin:#1fcf78;--gout:#ff6b6b}body:not(.dark){--gin:#16b866;--gout:#e5484d}.lchart .ld{width:6px!important;height:6px!important;box-shadow:0 0 0 1.5px var(--card)!important}.lchart .ld.on{width:13px!important;height:13px!important;box-shadow:0 0 0 2px var(--card),0 0 12px 2px color-mix(in srgb,var(--c) 60%,transparent)!important}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
