@@ -3517,9 +3517,10 @@ function shSwap(apply,dir){
  el.style.height='auto';const h1=el.offsetHeight;el.style.height=h0+'px';void el.offsetHeight;
  const an=el.animate([{height:h0+'px'},{height:h1+'px'}],{duration:340,easing:'cubic-bezier(.3,.85,.25,1)'});
  an.onfinish=()=>{el.style.height=''};el.style.height=h1+'px';
- [...el.children].filter(c=>!c.classList.contains('grab')).forEach((c,i)=>c.animate([{opacity:0,transform:`translateX(${dir*22}px)`},{opacity:1,transform:'none'}],{duration:280,delay:40+i*28,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}));
+ if(dir)shItems(dir==='up'?'translateY(18px)':`translateX(${dir*22}px)`,40);
  });
 }
+function shItems(from,d0){[...sheet.children].filter(c=>!c.classList.contains('grab')).forEach((c,i)=>c.animate([{opacity:0,transform:from},{opacity:1,transform:'none'}],{duration:320,delay:d0+i*32,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))}
 function addBack(){
  const sh=sheet.querySelector('.sh');if(!sh||!SH.stack.length||sh.querySelector('.shback'))return;
  sh.insertAdjacentHTML('afterbegin',`<button class="ib shback" data-sback aria-label="Back">${I.left}</button>`);sh.classList.add('hasback');
@@ -3527,11 +3528,11 @@ function addBack(){
 const _openSheet=openSheet;
 openSheet=function(h){
  const was=sheet.classList.contains('on')&&!$('phone').classList.contains('pm-run'),k=shKey(h),done=/class="ok/.test(h);
- if(!was){SH.stack=[];_openSheet(h);sheet.dataset.tk=k;SH.cur=cur;return}
+ if(!was){SH.stack=[];_openSheet(h);sheet.dataset.tk=k;SH.cur=cur;shItems('translateY(24px)',90);return}
  const same=k&&k===sheet.dataset.tk;
  if(!same&&!SH.nav)SH.stack.push({html:sheet.innerHTML,cur:SH.cur,k:sheet.dataset.tk,dk:sheet.dataset.k});
  if(done)SH.stack=[];
- shSwap(()=>{_openSheet(h);sheet.dataset.tk=k;addBack()},same?0:1);SH.cur=cur;
+ shSwap(()=>{_openSheet(h);sheet.dataset.tk=k;addBack()},done?'up':same?0:1);SH.cur=cur;
 };
 function sheetBack(){
  const st=SH.stack.pop();if(!st)return;
