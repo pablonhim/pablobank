@@ -3725,7 +3725,7 @@ function xConfirm(k){
 function xPay(){const e=check(cur.a,cur.c,'QR payment');if(e){$('xerr').textContent=e;return}clearInterval(xConfirm.t);bio(flowOk)}
 /* screenshot-to-pay pill */
 const SSM={n:'Brown Coffee · BKK1',short:'Brown Coffee',ac:'Merchant 2291 · KHQR',ic:'cup',c:'USD',kind:'QR payment'};
-function ssPill(on){let p=$('ssPill');if(!p){p=document.createElement('div');p.id='ssPill';p.innerHTML=`<span class="sst"><i class="sst-bar"></i>${miniQR('brown',38)}<i class="sst-ln"></i><i class="sst-ln s"></i></span><b class="ssx">រកឃើញ QR ថ្មី</b><button id="ssPay">បង់ប្រាក់</button><button id="ssX" aria-label="Dismiss">${I.x}</button>`;sheet.after(p)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.toggle('on',on)))}
+function ssPill(on){let p=$('ssPill');if(!p){p=document.createElement('div');p.id='ssPill';p.innerHTML=`<span class="sst"><i class="sst-bar"></i>${miniQR('brown',38)}<i class="sst-ln"></i><i class="sst-ln s"></i></span><b class="ssx">ទូទាត់តាម QR ដែលទើបរក្សាទុក?</b><button id="ssPay" aria-label="Pay">${I.check}</button><button id="ssX" aria-label="Dismiss">${I.x}</button>`;sheet.after(p)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.toggle('on',on)))}
 function ssGo(){ssPill(false);cur={tg:SSM,a:3.75,c:'USD'};openSheet(head('Check and confirm')+`<p class="sub ssfrom">${I.qr}បានអានពីរូបថតអេក្រង់ — មិនចាំបាច់ស្កេន</p>`+revRows(SSM,3.75,'USD')+`<div class="two"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="conf">Confirm</button></div>`)}
 function ssDemo(){closeSheet();setTimeout(()=>{toast('📸 បានថតអេក្រង់ — កំពុងរក QR…');setTimeout(()=>ssPill(true),900)},350)}
 addEventListener('load',()=>setTimeout(()=>{if(!document.documentElement.classList.contains('shot')&&!sheet.classList.contains('on')&&!$('phone').classList.contains('aion'))ssPill(true)},4500));
@@ -4214,6 +4214,12 @@ html.shot #ssPill{bottom:86px}
 #ssPill .ssx{font-size:13px;font-weight:600;white-space:nowrap;display:block!important;-webkit-line-clamp:unset!important}
 #ssPay{border-radius:999px!important;padding:9px 15px!important}
 #ssX{width:30px!important;height:30px!important;border-radius:50%!important;background:rgba(127,127,127,.2)!important;color:var(--ink)!important}#ssX svg{width:13px!important;height:13px!important}
+</style>
+
+<style>
+#ssPay{width:36px;height:36px;padding:0!important;border-radius:50%!important;display:grid;place-items:center}#ssPay svg{width:18px;height:18px;stroke-width:2.6}
+#ssX{width:36px!important;height:36px!important}
+#ssPill{gap:8px;padding-right:6px}
 </style>
 
 <script>
