@@ -4511,6 +4511,17 @@ html.shot #ssPill{bottom:102px}
 
 <style>#aib::before{display:none!important}</style>
 
+<style>
+/* slide to pay: white (dark mode) / ink (light mode) */
+#slp{--sk:#fff;--sko:#111;background:rgba(255,255,255,.1)!important}
+body:not(.dark) #slp{--sk:#1c1e21;--sko:#fff;background:rgba(0,0,0,.06)!important}
+#slp .slp-k{background:var(--sk)!important;color:var(--sko)!important}
+#slp .slp-t span{background:linear-gradient(90deg,rgba(255,255,255,.55) 0%,#fff 50%,rgba(255,255,255,.55) 100%)!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
+body:not(.dark) #slp .slp-t span{background:linear-gradient(90deg,rgba(28,30,33,.5) 0%,#1c1e21 50%,rgba(28,30,33,.5) 100%)!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
+#slp.busy .slp-k::after{border-color:rgba(0,0,0,.2)!important;border-top-color:var(--sko)!important}
+body:not(.dark) #slp.busy .slp-k::after{border-color:rgba(255,255,255,.3)!important;border-top-color:#fff!important}
+</style>
+
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
 (()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;
