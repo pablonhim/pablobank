@@ -4373,6 +4373,14 @@ html.shot #ssPill{bottom:102px}
 
 <style>.res.chat .bot .bmsg{margin-right:34px}.res.chat .bmsg .slip{margin:10px 0 12px}</style>
 
+<style>
+/* receipt as a stamp/ticket: small radius + perforated top & bottom edges */
+.slip{--s:5px;border-radius:6px!important;padding:22px 18px!important;box-shadow:none!important;
+ -webkit-mask:radial-gradient(circle var(--s) at 50% 0,#0000 97%,#000) 50% 0/calc(2*var(--s) + 5px) 51% repeat-x,radial-gradient(circle var(--s) at 50% 100%,#0000 97%,#000) 50% 100%/calc(2*var(--s) + 5px) 51% repeat-x;
+ mask:radial-gradient(circle var(--s) at 50% 0,#0000 97%,#000) 50% 0/calc(2*var(--s) + 5px) 51% repeat-x,radial-gradient(circle var(--s) at 50% 100%,#0000 97%,#000) 50% 100%/calc(2*var(--s) + 5px) 51% repeat-x}
+.slip.dk{background:#222327!important}
+</style>
+
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
 (()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;
