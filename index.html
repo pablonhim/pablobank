@@ -3236,16 +3236,17 @@ $('micBtn').addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- voice input v2: big mic, record bubble, live transcript, drag-away cancel, review before send ---------- */
 let recCx=false,recTyp=null;
 {const mb=$('micBtn');mb.innerHTML=`<span class="mic-i">${I.mic}</span><span class="snd-i">${sv('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>')}</span><span class="cx-i">${I.x}</span>`;}
-function sndSync(){$('micBtn').classList.toggle('snd',!!$('qi').value.trim()&&!recOn)}
+function sndSync(){const has=!!$('qi').value.trim();$('micBtn').classList.toggle('snd',has&&!recOn);if(!has)$('phone').classList.remove('vtrash')}
 function startMic(){recOn=true;recCx=false;recT0=performance.now();const mb=$('micBtn'),qi=$('qi');mb.classList.remove('cx','snd');mb.classList.add('rec');$('phone').classList.add('recing');qi.value='';qi.placeholder='កំពុងស្តាប់…';if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
  clearInterval(recTyp);let i=0;const q=VOICE.q;setTimeout(()=>{if(!recOn)return;recTyp=setInterval(()=>{if(!recOn||i>=q.length){clearInterval(recTyp);return}qi.value=q.slice(0,++i)},85)},450)}
 function stopMic(){clearInterval(recTyp);recOn=false;$('phone').classList.remove('recarm');$('micBtn').classList.remove('on','rec','cx');$('phone').classList.remove('recing');$('wave').classList.remove('on');$('qi').placeholder='ចង់បញ្ជាខ្ញុំធ្វើអ្វីក៏បានដែរ';sndSync()}
 let recJust=0;
-function endMic(){if(!recOn)return;const cx=recCx;stopMic();recJust=1;setTimeout(()=>recJust=0,400);const qi=$('qi');if(cx){qi.value='';VOICE.on=0;sndSync();toast('បានបោះបង់ការថតសំឡេង');return}qi.value=VOICE.q;VOICE.on=1;sndSync()}
+function endMic(){if(!recOn)return;const cx=recCx;stopMic();recJust=1;setTimeout(()=>recJust=0,400);const qi=$('qi');if(cx){qi.value='';VOICE.on=0;sndSync();toast('បានបោះបង់ការថតសំឡេង');return}qi.value=VOICE.q;VOICE.on=1;$('phone').classList.add('vtrash');sndSync()}
 function voiceDemo(){if(recOn)return;startMic();setTimeout(endMic,2300)}
 $('qi').addEventListener('input',()=>{VOICE.on=0;sndSync()});
 $('qf').addEventListener('submit',()=>setTimeout(sndSync,0));
 {const f=$('fab');if(!f.querySelector('.fi-tr'))f.insertAdjacentHTML('beforeend',`<span class="fi-tr">${sv('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>')}</span>`)}
+$('fab').addEventListener('click',e=>{if(!$('phone').classList.contains('vtrash')||recOn)return;e.stopImmediatePropagation();e.preventDefault();$('qi').value='';VOICE.on=0;sndSync();toast('បានលុបអត្ថបទ')},true);
 $('micBtn').addEventListener('pointermove',e=>{if(!recOn)return;const f=$('fab').getBoundingClientRect(),c=e.clientX>f.left-10&&e.clientX<f.right+10&&e.clientY>f.top-10&&e.clientY<f.bottom+10;if(c!==recCx){recCx=c;$('phone').classList.toggle('recarm',c);$('qi').placeholder=c?'លែងដៃដើម្បីលុបចោល':'កំពុងស្តាប់…';if(c&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}}});
 $('micBtn').addEventListener('pointerdown',e=>{if($('micBtn').classList.contains('snd'))e.stopImmediatePropagation()},true);
 $('micBtn').addEventListener('click',e=>{if(recJust){recJust=0;e.stopImmediatePropagation();e.preventDefault();return}if($('micBtn').classList.contains('snd')){e.stopImmediatePropagation();e.preventDefault();$('qf').requestSubmit()}},true);
@@ -4347,6 +4348,8 @@ html.shot #ssPill{bottom:102px}
 </style>
 
 <style>#fab .fi-tr{inset:7px;border-radius:50%;background:transparent;transition:opacity .2s,transform .3s cubic-bezier(.2,1.4,.3,1),background .2s}#phone.recarm #fab .fi-tr{background:#ff453a!important;color:#fff!important;transform:scale(1.12)}</style>
+
+<style>#phone.vtrash #fab .fi-x{opacity:0!important;transition:opacity .15s}#phone.vtrash #fab .fi-tr{opacity:1;transform:none}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
