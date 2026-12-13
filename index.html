@@ -3774,7 +3774,7 @@ addEventListener('load',()=>setTimeout(()=>{if(!document.documentElement.classLi
 /* slip-to-chat share */
 const SHAPP={tg:['Telegram','#2aabee',sv('<path d="M21 4 3 11l6 2.5L19 7l-8 8 6 5z"/>')],ms:['Messenger','#8b5cf6',sv('<path d="M12 3C7 3 3 6.6 3 11.2c0 2.5 1.2 4.7 3 6.2V21l3.2-1.8c.9.3 1.8.4 2.8.4 5 0 9-3.6 9-8.2S17 3 12 3z"/><path d="m7.5 13 3-3 2.5 2 3.5-3"/>')]};
 SHAPP.more=['កម្មវិធីផ្សេង','#1fcf78',sv('<path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')];
-const shareBtns=id=>`<button class="btn ghost shc" data-slip="${id}" data-app="tg"><i style="background:${SHAPP.tg[1]}">${SHAPP.tg[2]}</i>Telegram</button><button class="btn ghost shc dots" data-slip="${id}" data-app="more" aria-label="ចែករំលែក" title="ចែករំលែក">${SHAPP.more[2]}</button>`;
+const shareBtns=id=>`<button class="btn ghost shc" data-slip="${id}" data-app="tg"><i style="background:${SHAPP.tg[1]}">${SHAPP.tg[2]}</i>Telegram</button><button class="btn ghost shc shdots" data-slip="${id}" data-app="more" aria-label="ចែករំលែក" title="ចែករំលែក">${SHAPP.more[2]}</button>`;
 const shareRow=id=>`<div class="rcw shrow">${shareBtns(id)}</div>`;
 const slipRef=t=>(t.ref||('PB'+String(t.id).replace(/\W/g,'').toUpperCase().padStart(8,'0'))).slice(-10);
 const slipCard=(t,dk)=>{const ref=slipRef(t);return `<div class="slipw${dk?' dk':''}"><div class="slip${dk?' dk':''}"><div class="sl-h"><b>P BANK</b><span>✓ បង់ប្រាក់ជោគជ័យ</span></div><div class="sl-a">−${fmt(Math.abs(t.a),t.c)}</div><div class="sl-r"><span>ទៅ</span><b>${esc(t.who)}</b></div><div class="sl-r"><span>ពី</span><b>${esc(SRC(t.c))}</b></div><div class="sl-r"><span>ពេលវេលា</span><b>${esc(t.d)}, ${esc(t.time)}</b></div><div class="sl-r"><span>លេខយោង</span><b>${ref}</b></div><div class="sl-v">${miniQR(ref,48)}<small>ស្កេនដើម្បីផ្ទៀងផ្ទាត់ភាពត្រឹមត្រូវ<br><b>pbank.app/v/${ref.slice(-6)}</b></small></div></div></div>`};
@@ -4313,18 +4313,18 @@ html.shot #ssPill{bottom:102px}
 
 <style>
 .rcw .shc i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.rcw .shc i svg{width:11px!important;height:11px!important}
-.rcw .shc{padding:0 14px 0 8px!important}.rcw .shc.dots{padding:0!important;width:40px!important;justify-content:center}.rcw .shc.dots svg{width:18px!important;height:18px!important}
+.rcw .shc{padding:0 14px 0 8px!important}.rcw .shc.shdots{padding:0!important;width:40px!important;justify-content:center}.rcw .shc.shdots svg{width:18px!important;height:18px!important}
 .rcw .aiask,body.dark .rcw .aiask{background:rgba(31,207,120,.16)!important;color:#1fcf78!important;box-shadow:none!important;border-color:transparent!important}.rcw .aiask svg{color:#1fcf78}
 .ok .shrow{justify-content:center;margin:14px 0 4px}
 </style>
 
 <style>
 .ok .shrow{display:flex!important;flex-wrap:nowrap;gap:8px}.ok .shrow .btn{width:auto!important;flex:none!important;display:inline-flex!important;align-items:center;gap:7px;height:40px!important;min-height:0!important;margin:0!important;font-size:13px}
-.ok .shrow .btn i{position:static!important}.ok .shrow .btn.dots{width:40px!important}
+.ok .shrow .btn i{position:static!important}.ok .shrow .btn.shdots{width:40px!important}
 #ai .rcw .btn.aiask,body.dark #ai .rcw .btn.aiask{background:rgba(31,207,120,.18)!important;color:#1fcf78!important}
 </style>
 
-<style>.ok .okline{display:block;font:inherit;font-weight:700;color:var(--ink);margin:2px 0 4px}.res.chat .ok .okline{font-size:var(--oks,15px)}.rcw .shc.dots svg{width:17px!important;height:17px!important}</style>
+<style>.ok .okline{display:block;font:inherit;font-weight:700;color:var(--ink);margin:2px 0 4px}.res.chat .ok .okline{font-size:var(--oks,15px)}.rcw .shc.shdots svg{width:17px!important;height:17px!important}</style>
 
 <style>
 .ok.okr{padding-bottom:4px}.ok.okr .ck{margin-bottom:8px}.ok.okr h3{margin:0 0 12px}
