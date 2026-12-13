@@ -3275,7 +3275,7 @@ setTimeout(()=>{
   $('phone').classList.toggle('slidepay',on);
   if(!on){done=false;SLP.classList.remove('busy');SLP.classList.add('ret');set(0);return}
   if(done)return;const e=check(pend.a,pend.c,pend.kind);SLP.classList.toggle('dis',!!e);T.firstChild.textContent=e?'មិនអាចបង់បាន':`អូសដើម្បីបង់ ${fmt(pend.a,pend.c)} →`;SLP.classList.add('ret');set(0)};
- K.addEventListener('pointerdown',e=>{if(SLP.classList.contains('dis')||done)return;const k=SLP.getBoundingClientRect().width/SLP.offsetWidth||1;max=SLP.clientWidth-K.offsetWidth;drag={sx:e.clientX,x0:x,k};SLP.classList.remove('ret');try{K.setPointerCapture(e.pointerId)}catch(_){}});
+ K.addEventListener('pointerdown',e=>{if(SLP.classList.contains('dis')||done)return;const k=SLP.getBoundingClientRect().width/SLP.offsetWidth||1;max=SLP.clientWidth-40;drag={sx:e.clientX,x0:x,k};SLP.classList.remove('ret');try{K.setPointerCapture(e.pointerId)}catch(_){}});
  K.addEventListener('pointermove',e=>{if(!drag)return;set(Math.max(0,Math.min(max,drag.x0+(e.clientX-drag.sx)/drag.k)))});
  ['pointerup','pointercancel'].forEach(t=>K.addEventListener(t,()=>{if(!drag)return;drag=null;SLP.classList.add('ret');
   if(x>=max*.9){done=true;doneAp=$('approve');set(max);SLP.classList.add('busy');if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}setTimeout(approve,120)}else set(0)}));
@@ -4471,7 +4471,7 @@ html.shot #ssPill{bottom:102px}
 #phone.slidepay #slp{opacity:1;transform:none;pointer-events:auto}
 #qf>*:not(#slp){transition:opacity .3s}
 #phone.slidepay #qf>*:not(#slp){opacity:0!important;pointer-events:none!important}
-#phone.slidepay #aib .cfrow .ibtn{display:none!important}
+#phone.slidepay #aib .cfrow #approve,#phone.slidepay #aib .cfrow .cfgap{display:none!important}
 #slp .slp-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--x,0px) + 40px);background:rgba(31,207,120,.25);border-radius:999px}
 #slp .slp-t{position:absolute;inset:0;display:grid;place-items:center;padding-left:44px;font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none}
 #slp .slp-t span{background:linear-gradient(90deg,#1fcf78 0%,#b9f7d6 50%,#1fcf78 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slpShim 2.4s linear infinite}
@@ -4485,6 +4485,21 @@ html.shot #ssPill{bottom:102px}
 </style>
 
 <style>#phone:not(.slidepay) #qf #slp{opacity:0!important;pointer-events:none!important;transform:scale(.96)!important}#phone.slidepay #qf #slp{opacity:1!important;pointer-events:auto!important;transform:none!important}</style>
+
+<style>
+/* slide v2: full-width bar, knob stretches into a pill, ✕ moves next to Edit */
+#slp{right:7px!important}
+#slp .slp-fill{display:none!important}
+#slp .slp-k{width:calc(40px + var(--x,0px))!important;transform:none!important;border-radius:999px;display:flex!important;align-items:center;justify-content:flex-end;padding:0 10px;box-sizing:border-box}
+#slp.ret .slp-k{transition:width .45s cubic-bezier(.2,1.3,.3,1)!important}
+#slp.busy .slp-k::after{right:11px}
+#fab{transition:scale .3s cubic-bezier(.2,1.2,.3,1),opacity .25s!important}
+#phone.slidepay #fab{opacity:0!important;scale:.5;pointer-events:none!important}
+#aib .cfrow .ibtn[data-aihome]{transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.3,1)}
+#phone.slidepay #aib .cfrow .ibtn[data-aihome]{animation:cxIn .35s cubic-bezier(.2,1.3,.3,1)}
+@keyframes cxIn{from{opacity:0;transform:scale(.6)}}
+#phone.slidepay #aib .cfrow{justify-content:flex-start;gap:8px}
+</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
