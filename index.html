@@ -3276,10 +3276,10 @@ setTimeout(()=>{
    {const fx=$('fab').querySelector('.fi-x svg')||$('fab').querySelector('svg');if(fx){const c=fx.cloneNode(true),r=fx.getBoundingClientRect(),cs=getComputedStyle(fx),kk=$('fab').getBoundingClientRect().width/$('fab').offsetWidth||1;c.removeAttribute('class');c.style.cssText=`width:${r.width/kk*48/40}px;height:${r.height/kk*48/40}px;stroke-width:${cs.strokeWidth};color:${getComputedStyle($('fab')).color}`;const w=document.createElement('span');w.className='slp-xi';w.appendChild(c);K.appendChild(w);
     /* morph: arrow spins out while the real ✕ spins in, in sync with the move */
     const ar=K.querySelector(':scope>svg');if(ar)ar.animate([{opacity:1,rotate:'0deg',scale:1},{opacity:0,rotate:'90deg',scale:.4}],{duration:200,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
-    w.animate([{opacity:0,rotate:'-90deg',scale:.4},{opacity:1,rotate:'0deg',scale:1}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'})}}K.classList.add('isx');
+    w.animate([{opacity:0,rotate:'-90deg',scale:.4},{opacity:1,rotate:'0deg',scale:1}],{duration:230,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'})}}
    K.animate([{translate:'0px 0px',scale:1},{translate:`${dx}px ${dy}px`,scale:40/48}],{duration:230,easing:'cubic-bezier(.3,.8,.3,1)',fill:'forwards'}).finished.then(()=>{
-    ph.classList.add('slpxf','slpin');ph.classList.remove('slidepay');
-    setTimeout(()=>{K.getAnimations().forEach(x=>x.cancel());K.style.marginLeft='';K.innerHTML=ARW;K.classList.remove('isx');x=0;SLP.style.setProperty('--x','0px');T.style.opacity=1;ph.classList.remove('slpxf');exiting=false},180);
+    ph.classList.add('slpsnap','slpin');ph.classList.remove('slidepay');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{K.getAnimations().forEach(x=>x.cancel());K.style.marginLeft='';K.innerHTML=ARW;x=0;SLP.style.setProperty('--x','0px');T.style.opacity=1;ph.classList.remove('slpsnap');exiting=false}));
     setTimeout(()=>ph.classList.remove('slpin'),1000)}).catch(()=>{exiting=false})}};
   requestAnimationFrame(step)};
  const set=v=>{x=v;SLP.style.setProperty('--x',v+'px');T.style.opacity=String(Math.max(0,1-v/((max||1)*.6)))};
