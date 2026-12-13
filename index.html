@@ -3725,7 +3725,7 @@ function xConfirm(k){
 function xPay(){const e=check(cur.a,cur.c,'QR payment');if(e){$('xerr').textContent=e;return}clearInterval(xConfirm.t);bio(flowOk)}
 /* screenshot-to-pay pill */
 const SSM={n:'Brown Coffee · BKK1',short:'Brown Coffee',ac:'Merchant 2291 · KHQR',ic:'cup',c:'USD',kind:'QR payment'};
-function ssPill(on){let p=$('ssPill');if(!p){p=document.createElement('div');p.id='ssPill';p.innerHTML=`<span class="sst"><i class="sst-bar"></i>${miniQR('brown',38)}<i class="sst-ln"></i><i class="sst-ln s"></i></span><b class="ssx">ទូទាត់តាម QR ដែលទើបរក្សាទុក?</b><button id="ssPay" aria-label="Pay">${I.check}</button><button id="ssX" aria-label="Dismiss">${I.x}</button>`;sheet.after(p)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.toggle('on',on)))}
+function ssPill(on){let p=$('ssPill');if(!p){p=document.createElement('div');p.id='ssPill';p.innerHTML=`<span class="sst"><i class="sst-bar"></i>${miniQR('brown',38)}<i class="sst-ln"></i><i class="sst-ln s"></i></span><b class="ssx">ទូទាត់តាម QR ដែលទើបរក្សាទុក?</b><button id="ssPay">បង់ប្រាក់</button><button id="ssX" aria-label="Dismiss">${I.x}</button>`;sheet.after(p)}requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.toggle('on',on)))}
 function ssGo(){ssPill(false);cur={tg:SSM,a:3.75,c:'USD'};openSheet(head('Check and confirm')+`<p class="sub ssfrom">${I.qr}បានអានពីរូបថតអេក្រង់ — មិនចាំបាច់ស្កេន</p>`+revRows(SSM,3.75,'USD')+`<div class="two"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="conf">Confirm</button></div>`)}
 function ssDemo(){closeSheet();setTimeout(()=>{toast('📸 បានថតអេក្រង់ — កំពុងរក QR…');setTimeout(()=>ssPill(true),900)},350)}
 addEventListener('load',()=>setTimeout(()=>{if(!document.documentElement.classList.contains('shot')&&!sheet.classList.contains('on')&&!$('phone').classList.contains('aion'))ssPill(true)},4500));
@@ -4221,6 +4221,15 @@ html.shot #ssPill{bottom:86px}
 #ssX{width:36px!important;height:36px!important}
 #ssPill{gap:8px;padding-right:6px}
 </style>
+
+<style>
+#ssPay{width:auto!important;height:36px!important;padding:0 16px!important;border-radius:999px!important;display:flex;align-items:center}
+#ssPill{bottom:88px}
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){#ssPill{bottom:calc(max(10px,calc(env(safe-area-inset-bottom) - 6px)) + 74px)}}
+html.shot #ssPill{bottom:102px}
+</style>
+
+<style>#ssPill{padding-left:60px;gap:7px}#ssPill .sst{left:9px}#ssPill .ssx{font-size:12px!important}#ssPay{padding:0 13px!important;font-size:12px!important}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
