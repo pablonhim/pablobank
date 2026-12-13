@@ -3287,7 +3287,7 @@ setTimeout(()=>{
   if(!on&&done&&!ap&&$('ai').classList.contains('on')){exitSeq();return}
   if(done&&ap&&ap!==doneAp){done=false;SLP.classList.remove('busy')}
   const ph=$('phone'),was=ph.classList.contains('slidepay');
-  if(!on&&was&&!exiting&&!done){exiting=true;SLP.classList.add('fadeout');setTimeout(()=>{ph.classList.add('slpin');ph.classList.remove('slidepay');setTimeout(()=>{SLP.classList.remove('fadeout');SLP.classList.add('ret');set(0);exiting=false},350);setTimeout(()=>ph.classList.remove('slpin'),1000)},200);return}
+  if(!on&&was&&!exiting&&!done){exiting=true;SLP.classList.add('fadeout');setTimeout(()=>{ph.classList.add('slpplain');ph.classList.remove('slidepay');setTimeout(()=>{SLP.classList.remove('fadeout');SLP.classList.add('ret');set(0);ph.classList.remove('slpplain');exiting=false},350)},200);return}
   if(!exiting)ph.classList.toggle('slidepay',on);
   if(!on){if(exiting)return;done=false;SLP.classList.remove('busy');SLP.classList.add('ret');set(0);return}
   if(done)return;const e=check(pend.a,pend.c,pend.kind);SLP.classList.toggle('dis',!!e);T.firstChild.textContent=e?'មិនអាចបង់បាន':`អូសដើម្បីបង់ ${fmt(pend.a,pend.c)} →`;SLP.classList.add('ret');set(0)};
@@ -4578,6 +4578,8 @@ body:not(.dark) #slp.busy .slp-k::after{border-color:rgba(0,0,0,.15)!important;b
 </style>
 
 <style>#slp .slp-k,#slp .slp-t{transition:opacity .2s ease}#slp.fadeout .slp-k,#slp.fadeout .slp-t{opacity:0!important}</style>
+
+<style>#phone.slpplain #fab{transition:opacity .25s ease!important;scale:1!important}#phone.slpplain #qf>*:not(#slp){transition:opacity .25s ease!important;animation:none!important}#phone.slpplain #qf #slp{transition:none!important}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
