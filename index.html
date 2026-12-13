@@ -3233,11 +3233,17 @@ function endMic(){
 $('micBtn').addEventListener('pointerdown',e=>{recTap=true;clearTimeout(recHold);recHold=setTimeout(()=>{recTap=false;startMic()},220);try{$('micBtn').setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel'].forEach(ev=>$('micBtn').addEventListener(ev,()=>{clearTimeout(recHold);if(recOn)endMic()}));
 $('micBtn').addEventListener('contextmenu',e=>e.preventDefault());
+/* voice tip above the input, notch pointing at the mic */
+let VT=null;setTimeout(()=>{VT=document.createElement('div');VT.id='vtip';VT.innerHTML=`<button class="vt-b" data-vdemo>${I.mic}<span><b>សាកល្បងបង់ប្រាក់ដោយសំឡេង</b><small>សង្កត់ 🎙 ហើយនិយាយ «${VOICE.q}»</small></span></button><button class="vdx" data-vdx aria-label="បិទ">${I.x}</button><i class="vt-n"></i>`;$('phone').appendChild(VT);
+new MutationObserver(()=>{$('ai').classList.toggle('convo',!!$('aib').querySelector('.me'));vtipSync()}).observe($('aib'),{childList:true,subtree:true});
+new MutationObserver(()=>{vtipSync();setTimeout(vtipSync,850)}).observe($('ai'),{attributes:true,attributeFilter:['class']});vtipSync()},0);
+function vtipSync(){if(!VT)return;const ai=$('ai'),on=ai.classList.contains('on')&&!vOff()&&!ai.classList.contains('convo')&&!recOn&&!$('qi').value;if(on){const ph=$('phone'),P=ph.getBoundingClientRect(),k=P.width/ph.offsetWidth||1,q=$('qf').getBoundingClientRect(),m=$('micBtn').getBoundingClientRect();VT.style.bottom=((P.bottom-q.top)/k+12)+'px';VT.style.setProperty('--nx',((m.left+m.width/2-VT.getBoundingClientRect().left)/k)+'px')}VT.classList.toggle('on',on)}
+
 /* ---------- voice input v2: big mic, record bubble, live transcript, drag-away cancel, review before send ---------- */
 let recCx=false,recTyp=null;
 {const mb=$('micBtn');mb.innerHTML=`<span class="mic-i">${I.mic}</span><span class="snd-i">${sv('<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>')}</span><span class="cx-i">${I.x}</span>`;}
-function sndSync(){const has=!!$('qi').value.trim();$('micBtn').classList.toggle('snd',has&&!recOn);if(!has)$('phone').classList.remove('vtrash')}
-function startMic(){recOn=true;recCx=false;recT0=performance.now();const mb=$('micBtn'),qi=$('qi');mb.classList.remove('cx','snd');mb.classList.add('rec');$('phone').classList.add('recing');qi.value='';qi.placeholder='កំពុងស្តាប់…';if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
+function sndSync(){vtipSync();const has=!!$('qi').value.trim();$('micBtn').classList.toggle('snd',has&&!recOn);if(!has)$('phone').classList.remove('vtrash')}
+function startMic(){recOn=true;recCx=false;recT0=performance.now();const mb=$('micBtn'),qi=$('qi');mb.classList.remove('cx','snd');mb.classList.add('rec');$('phone').classList.add('recing');vtipSync();qi.value='';qi.placeholder='កំពុងស្តាប់…';if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
  clearInterval(recTyp);let i=0;const q=VOICE.q;setTimeout(()=>{if(!recOn)return;recTyp=setInterval(()=>{if(!recOn||i>=q.length){clearInterval(recTyp);return}qi.value=q.slice(0,++i)},85)},450)}
 function stopMic(){clearInterval(recTyp);recOn=false;$('phone').classList.remove('recarm');$('micBtn').classList.remove('on','rec','cx');$('phone').classList.remove('recing');$('wave').classList.remove('on');$('qi').placeholder='ចង់បញ្ជាខ្ញុំធ្វើអ្វីក៏បានដែរ';sndSync()}
 let recJust=0;
@@ -3721,7 +3727,7 @@ function profCloseFx(){
 const VOICE={on:0,q:'វេរ ១៥ ដុល្លារ ឲ្យម្តាយ'};
 const MOM={...CT[3],n:'ម្តាយ (CHAN SREYMOM)'};
 const VKEY='pb_vchip_off',vOff=()=>{try{return localStorage.getItem(VKEY)==='1'}catch(_){return false}};
-const vchip=()=>vOff()?'':`<div class="vdw"><button class="vdx" data-vdx aria-label="បិទ">${I.x}</button><button class="vdemo" data-vdemo>${I.mic}<span><b>សាកល្បងបង់ប្រាក់ដោយសំឡេង</b><small>ចុច ឬ សង្កត់ 🎙 ហើយនិយាយ «${VOICE.q}»</small></span><i class="vw">${'<i></i>'.repeat(7)}</i></button></div>`;
+const vchip=()=>'';const vchipOld=()=>vOff()?'':`<div class="vdw"><button class="vdx" data-vdx aria-label="បិទ">${I.x}</button><button class="vdemo" data-vdemo>${I.mic}<span><b>សាកល្បងបង់ប្រាក់ដោយសំឡេង</b><small>ចុច ឬ សង្កត់ 🎙 ហើយនិយាយ «${VOICE.q}»</small></span><i class="vw">${'<i></i>'.repeat(7)}</i></button></div>`;
 function voiceDemoOld(){if(recOn)return;startMic();$('qi').placeholder='កំពុងស្តាប់…';const q=VOICE.q;let i=0;const t=setInterval(()=>{$('qi').value=q.slice(0,++i);if(i>=q.length)clearInterval(t)},Math.round(1400/q.length));setTimeout(()=>{clearInterval(t);stopMic();VOICE.on=1;run(q)},2100)}
 function bio(cb){const o=document.createElement('div');o.className='bio';o.innerHTML='<div class="bioc"><svg viewBox="0 0 48 48"><path d="M4 14V8a4 4 0 0 1 4-4h6M34 4h6a4 4 0 0 1 4 4v6M44 34v6a4 4 0 0 1-4 4h-6M14 44H8a4 4 0 0 1-4-4v-6M17 18v4M31 18v4M24 18v8h-2M18 32q6 5 12 0"/></svg><b>Face ID</b></div>';$('phone').appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));setTimeout(()=>o.classList.add('ok'),700);setTimeout(()=>{o.classList.remove('on');setTimeout(()=>o.remove(),250);cb()},1100)}
 function miniQR(seed,px){let h=7;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296;let d='';const F=(x,y)=>x<8&&y<8||x>12&&y<8||x<8&&y>12;for(let y=0;y<21;y++)for(let x=0;x<21;x++)if(!F(x,y)&&r()<.47)d+=`M${x} ${y}h1v1h-1z`;const fd=(x,y)=>`M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5zM${x+2} ${y+2}h3v3h-3z`;return `<svg viewBox="-1.5 -1.5 24 24" width="${px}" height="${px}"><rect x="-1.5" y="-1.5" width="24" height="24" fill="#fff"/><path fill="#111" fill-rule="evenodd" d="${fd(0,0)}${fd(14,0)}${fd(0,14)}${d}"/></svg>`}
@@ -3774,8 +3780,8 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
  if(x=g('[data-slip]'))return slip(x.dataset.slip,x.dataset.app);
  if(g('#slipTh'))return slip(slip.s.id,slip.s.app,!slip.s.dk);
  if(g('#slipSend')){if(slip.s.app==='more'&&navigator.share){navigator.share({title:'P BANK receipt',text:'P BANK receipt'}).catch(()=>{})}toast('បានផ្ញើទៅ '+SHAPP[slip.s.app][0]+' ✓');setTimeout(closeSheet,700);return}
- if(x=g('[data-vdx]')){try{localStorage.setItem(VKEY,'1')}catch(_){}const w=x.closest('.vdw');w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:200,fill:'forwards'}).finished.then(()=>w.remove());return}
- if(g('[data-vdemo]'))return voiceDemo();
+ if(x=g('[data-vdx]')){try{localStorage.setItem(VKEY,'1')}catch(_){}vtipSync();const w=x.closest('.vdw');if(w)w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:200,fill:'forwards'}).finished.then(()=>w.remove());return}
+ if(g('[data-vdemo]')){voiceDemo();vtipSync();return}
 });
 $('wave').innerHTML=Array.from({length:16},(_,i)=>`<i style="animation-delay:${(-(i*.37)%1).toFixed(2)}s;animation-duration:${(.55+(i*7%5)/10).toFixed(2)}s"></i>`).join('');
 
@@ -4038,8 +4044,8 @@ void main() {
   if(!P)return;size();const light=!document.body.classList.contains('dark');
   gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P);
   gl.uniform2f(U.uResolution,cv.width,cv.height);gl.uniform1f(U.uTime,clock);gl.uniform3fv(U.uStops,pal);gl.uniform1i(U.uStopCount,3);
-  gl.uniform1f(U.uAmplitude,.6);gl.uniform1f(U.uBlend,.55);gl.uniform1f(U.uHeight,.19);gl.uniform1f(U.uScale,1);gl.uniform1f(U.uGlow,.9);gl.uniform1f(U.uBrightness,light?.9:.85);
-  gl.uniform1i(U.uLayers,2);gl.uniform1f(U.uFlip,0);gl.uniform3f(U.uPointer,0,.5,0);gl.uniform1f(U.uReveal,1-Math.pow(1-reveal,3));gl.uniform1f(U.uOpacity,light?.75:.8);gl.uniform1f(U.uLightMode,light?1:0);
+  gl.uniform1f(U.uAmplitude,.6);gl.uniform1f(U.uBlend,.55);gl.uniform1f(U.uHeight,.27);gl.uniform1f(U.uScale,1);gl.uniform1f(U.uGlow,.9);gl.uniform1f(U.uBrightness,light?.9:.85);
+  gl.uniform1i(U.uLayers,2);gl.uniform1f(U.uFlip,0);gl.uniform3f(U.uPointer,0,.5,0);gl.uniform1f(U.uReveal,1-Math.pow(1-reveal,3));gl.uniform1f(U.uOpacity,light?.55:.6);gl.uniform1f(U.uLightMode,light?1:0);
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
  function frame(now){raf=0;if(document.hidden)return;const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;if(!still)clock+=dt*2.6;reveal=still?1:Math.min(1,reveal+dt/1.6);draw();raf=requestAnimationFrame(frame)}
@@ -4354,6 +4360,16 @@ html.shot #ssPill{bottom:102px}
 <style>#phone.vtrash #fab .fi-x{opacity:0!important;transition:opacity .15s}#phone.vtrash #fab .fi-tr{opacity:1;transform:none}</style>
 
 <style>#ai .sg>svg{display:none!important}.vdw{position:relative}.vdw .vdemo{padding-right:44px}.vdx{position:absolute;top:50%;right:8px;translate:0 -50%;z-index:2;width:28px;height:28px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(127,127,127,.22);color:var(--ink);cursor:pointer}.vdx svg{width:14px;height:14px}</style>
+
+<style>
+#vtip{position:absolute;left:16px;right:16px;z-index:80;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:18px;background:#0e9f5c;color:#fff;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);opacity:0;transform:translateY(8px) scale(.97);transform-origin:var(--nx,80%) 100%;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,1.3,.3,1)}
+#vtip.on{opacity:1;transform:none;pointer-events:auto}
+.vt-b{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;min-width:0}
+.vt-b>svg{width:22px;height:22px;flex:none}.vt-b span{display:flex;flex-direction:column;gap:2px;min-width:0}.vt-b b{font-size:13.5px}.vt-b small{font-size:12px;opacity:.88}
+#vtip .vdx{position:static;translate:none;flex:none;align-self:center;background:rgba(255,255,255,.22);color:#fff;width:30px;height:30px}
+.vt-n{position:absolute;bottom:-6px;left:calc(var(--nx,80%) - 7px);width:14px;height:14px;background:#0e9f5c;transform:rotate(45deg);border-radius:0 0 3px 0}
+.ai .aur{transition:opacity .6s}.ai.on.convo .aur{opacity:0;transition:opacity .6s}
+</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
