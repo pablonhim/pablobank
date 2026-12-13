@@ -4501,6 +4501,14 @@ html.shot #ssPill{bottom:102px}
 #phone.slidepay #aib .cfrow{justify-content:flex-start;gap:8px}
 </style>
 
+<style>
+/* AI chat: never scroll sideways; blur header spans the whole panel */
+#ai #aib{margin-left:-18px!important;margin-right:-18px!important;padding-left:18px!important;padding-right:18px!important;overflow-x:hidden!important;margin-top:-22px!important;padding-top:28px!important}
+#aib::before{margin:0 -18px -70px!important}
+#aib *{max-width:100%;}
+#aib .bmsg,#aib .me{overflow-wrap:anywhere}
+</style>
+
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
 (()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;
