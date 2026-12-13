@@ -3272,7 +3272,12 @@ setTimeout(()=>{
  const ARW=K.innerHTML,XI=`<span class="slp-xi">${I.x}</span>`;
  /* after paying: the pill retracts to the RIGHT into a circle, turns into ✕, then the input fades back in */
  const exitSeq=()=>{if(exiting)return;exiting=true;done=false;SLP.classList.remove('busy','ret');T.style.opacity=0;const full=Math.max(0,SLP.clientWidth-48),t0=performance.now(),D=380;
-  const step=n=>{const t=Math.min(1,(n-t0)/D),e=1-Math.pow(1-t,3),ml=full*e;K.style.marginLeft=ml+'px';SLP.style.setProperty('--x',(full-ml)+'px');if(t<1)requestAnimationFrame(step);else{K.innerHTML=XI;K.classList.add('isx');setTimeout(()=>{const ph=$('phone');ph.classList.add('slpin');ph.classList.remove('slidepay');setTimeout(()=>{K.style.marginLeft='';K.innerHTML=ARW;K.classList.remove('isx');x=0;SLP.style.setProperty('--x','0px');T.style.opacity=1;exiting=false},750);setTimeout(()=>ph.classList.remove('slpin'),1100)},260)}};
+  const step=n=>{const t=Math.min(1,(n-t0)/D),e=1-Math.pow(1-t,3),ml=full*e;K.style.marginLeft=ml+'px';SLP.style.setProperty('--x',(full-ml)+'px');if(t<1)requestAnimationFrame(step);else{const ph=$('phone'),f=$('fab').getBoundingClientRect(),kr=K.getBoundingClientRect(),k=SLP.getBoundingClientRect().width/SLP.offsetWidth||1,dx=((f.left+f.width/2)-(kr.left+kr.width/2))/k,dy=((f.top+f.height/2)-(kr.top+kr.height/2))/k;
+   K.innerHTML=XI;K.classList.add('isx');
+   K.animate([{translate:'0px 0px',scale:1},{translate:`${dx}px ${dy}px`,scale:40/48}],{duration:230,easing:'cubic-bezier(.3,.8,.3,1)',fill:'forwards'}).finished.then(()=>{
+    ph.classList.add('slpsnap','slpin');ph.classList.remove('slidepay');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{K.getAnimations().forEach(x=>x.cancel());K.style.marginLeft='';K.innerHTML=ARW;K.classList.remove('isx');x=0;SLP.style.setProperty('--x','0px');T.style.opacity=1;ph.classList.remove('slpsnap');exiting=false}));
+    setTimeout(()=>ph.classList.remove('slpin'),1000)}).catch(()=>{exiting=false})}};
   requestAnimationFrame(step)};
  const set=v=>{x=v;SLP.style.setProperty('--x',v+'px');T.style.opacity=String(Math.max(0,1-v/((max||1)*.6)))};
  window.slpSync=()=>{const ap=$('approve'),on=$('ai').classList.contains('on')&&!!ap&&!!pend&&!recOn;
@@ -4552,6 +4557,12 @@ body:not(.dark) #slp.busy .slp-k::after{border-color:rgba(0,0,0,.15)!important;b
 #phone.slpin #qf>*:nth-child(1){animation-delay:.18s}#phone.slpin #qf>*:nth-child(2){animation-delay:.24s}#phone.slpin #qf>*:nth-child(3){animation-delay:.3s}#phone.slpin #qf>*:nth-child(4){animation-delay:.36s}#phone.slpin #qf>*:nth-child(5){animation-delay:.42s}#phone.slpin #qf>*:nth-child(6){animation-delay:.48s}
 @keyframes qfIn{from{opacity:0;translate:-10px 0}}
 #phone.slpin #fab{transition:opacity .2s,scale .3s cubic-bezier(.2,1.3,.3,1)!important}
+</style>
+
+<style>
+#phone.slpsnap #fab,#phone.slpsnap #fab *,#phone.slpsnap #qf #slp,#phone.slpsnap #qf #slp *{transition:none!important}
+#slp .slp-xi{animation:none!important}
+#phone.slpin #qf>*:nth-child(1){animation-delay:.05s}#phone.slpin #qf>*:nth-child(2){animation-delay:.1s}#phone.slpin #qf>*:nth-child(3){animation-delay:.15s}#phone.slpin #qf>*:nth-child(4){animation-delay:.2s}#phone.slpin #qf>*:nth-child(5){animation-delay:.25s}#phone.slpin #qf>*:nth-child(6){animation-delay:.3s}
 </style>
 
 <script>
