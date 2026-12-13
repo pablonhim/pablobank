@@ -3171,6 +3171,7 @@ const aiScroll=()=>requestAnimationFrame(()=>{const b=$('aib');b.scrollTop=b.scr
 const busy=on=>$('phone').classList.toggle('aibusy',on);
 function put(h){const c=[...$('aib').querySelectorAll('.res.chat:not(.past)')].pop();
  if(c&&c.querySelector('.bot')){c.querySelector('.bot').outerHTML=botH(h)}else{$('aib').innerHTML=thr()+botWrap(h)}aiScroll()}
+function sayApp(h){$('aib').innerHTML=thr()+`<div class="res chat">${botH(h)}</div>`;aiScroll()}
 function say(h,typing){clearTimeout(sayT);if(!typing){put(h);return}
  $('aib').innerHTML=thr()+botWrap('<span class="dots"><i></i><i></i><i></i></span>');aiScroll();busy(true);sayT=setTimeout(()=>{put(h);busy(false)},750)}
 /* keep the finished exchange in the chat history: buttons removed, outcome noted */
@@ -3222,7 +3223,7 @@ function approve(){
   const p=pend,r=pay({t:txTitle(p.tg),who:p.tg.n,ac:p.tg.ac,a:p.a,c:p.c,ic:p.tg.ic,kind:p.kind});
   busy(false);if(isErr(r)){toast(r);showConfirm();return}
   S.aiDone=[p.q,...S.aiDone.filter(x=>x!==p.q)];render();
-  say(`<div class="ok"><h3>Done!</h3><p><b class="okline">${fmt(p.a,p.c)} → ${esc(p.tg.n)}</b><br>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div>${slipCard(S.tx.find(x=>x.id===r),document.body.classList.contains('dark'))}<div class="rcw">${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
+  freezeCur('');sayApp(`<div class="ok"><h3>Done!</h3><p><b class="okline">${fmt(p.a,p.c)} → ${esc(p.tg.n)}</b><br>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div>${slipCard(S.tx.find(x=>x.id===r),document.body.classList.contains('dark'))}<div class="rcw">${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
   pend=null;
  },900);
 }
@@ -4435,6 +4436,15 @@ html.shot #ssPill{bottom:102px}
 <style>.sl-a,#aib .res.chat .sl-a{font-family:"IBM Plex Sans",system-ui,sans-serif!important}</style>
 
 <style>.slipw .sl-a,.slip .sl-a{font-family:"IBM Plex Sans",system-ui,sans-serif!important;font-size:32px!important;font-weight:300!important;letter-spacing:-.5px!important;margin:14px 0 10px!important}</style>
+
+<style>
+/* soft blurred header edge in the AI chat */
+#aib::before{content:"";position:sticky;top:0;display:block;flex:none;height:70px;min-height:70px;margin:0 -30px -70px;z-index:5;pointer-events:none;
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+ -webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
+</style>
+
+<style>#ai:not(.convo) #aib::before{-webkit-backdrop-filter:none;backdrop-filter:none}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
