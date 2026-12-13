@@ -3264,6 +3264,25 @@ $('micBtn').addEventListener('pointerdown',e=>{if($('micBtn').classList.contains
 $('micBtn').addEventListener('click',e=>{if(recJust){recJust=0;e.stopImmediatePropagation();e.preventDefault();return}if($('micBtn').classList.contains('snd')){e.stopImmediatePropagation();e.preventDefault();$('qf').requestSubmit()}},true);
 
 
+/* ---------- slide to pay (replaces the ✓ on AI previews) ---------- */
+setTimeout(()=>{
+ const SLP=document.createElement('div');SLP.id='slp';SLP.innerHTML=`<i class="slp-fill"></i><span class="slp-t"><span></span></span><b class="slp-k">${sv('<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>')}</b>`;$('qf').appendChild(SLP);
+ const K=SLP.querySelector('.slp-k'),T=SLP.querySelector('.slp-t');
+ let x=0,max=0,drag=null,done=false,doneAp=null;
+ const set=v=>{x=v;SLP.style.setProperty('--x',v+'px');T.style.opacity=String(Math.max(0,1-v/((max||1)*.6)))};
+ window.slpSync=()=>{const ap=$('approve'),on=$('ai').classList.contains('on')&&!!ap&&!!pend&&!recOn;
+  if(done&&ap!==doneAp){done=false;SLP.classList.remove('busy')}
+  $('phone').classList.toggle('slidepay',on);
+  if(!on){done=false;SLP.classList.remove('busy');SLP.classList.add('ret');set(0);return}
+  if(done)return;const e=check(pend.a,pend.c,pend.kind);SLP.classList.toggle('dis',!!e);T.firstChild.textContent=e?'មិនអាចបង់បាន':`អូសដើម្បីបង់ ${fmt(pend.a,pend.c)} →`;SLP.classList.add('ret');set(0)};
+ K.addEventListener('pointerdown',e=>{if(SLP.classList.contains('dis')||done)return;const k=SLP.getBoundingClientRect().width/SLP.offsetWidth||1;max=SLP.clientWidth-K.offsetWidth;drag={sx:e.clientX,x0:x,k};SLP.classList.remove('ret');try{K.setPointerCapture(e.pointerId)}catch(_){}});
+ K.addEventListener('pointermove',e=>{if(!drag)return;set(Math.max(0,Math.min(max,drag.x0+(e.clientX-drag.sx)/drag.k)))});
+ ['pointerup','pointercancel'].forEach(t=>K.addEventListener(t,()=>{if(!drag)return;drag=null;SLP.classList.add('ret');
+  if(x>=max*.9){done=true;doneAp=$('approve');set(max);SLP.classList.add('busy');if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}setTimeout(approve,120)}else set(0)}));
+ const mo=new MutationObserver(()=>slpSync());mo.observe($('aib'),{childList:true,subtree:true});mo.observe($('ai'),{attributes:true,attributeFilter:['class']});
+ $('fab').addEventListener('click',e=>{if(!$('phone').classList.contains('slidepay'))return;e.stopImmediatePropagation();e.preventDefault();const c=document.querySelector('#aib .cfrow .ibtn[data-aihome]');if(c)c.click()},true);
+ slpSync();
+},0);
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  const g=s=>e.target.closest(s);let x;
@@ -4445,6 +4464,27 @@ html.shot #ssPill{bottom:102px}
 </style>
 
 <style>#ai:not(.convo) #aib::before{-webkit-backdrop-filter:none;backdrop-filter:none}</style>
+
+<style>
+/* slide to pay */
+#slp{position:absolute;left:7px;right:60px;top:7px;bottom:7px;border-radius:999px;background:rgba(31,207,120,.13);display:flex;align-items:center;overflow:hidden;opacity:0;transform:scale(.96);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,1.2,.3,1);z-index:6;touch-action:none;-webkit-user-select:none;user-select:none}
+#phone.slidepay #slp{opacity:1;transform:none;pointer-events:auto}
+#qf>*:not(#slp){transition:opacity .3s}
+#phone.slidepay #qf>*:not(#slp){opacity:0!important;pointer-events:none!important}
+#phone.slidepay #aib .cfrow .ibtn{display:none!important}
+#slp .slp-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--x,0px) + 40px);background:rgba(31,207,120,.25);border-radius:999px}
+#slp .slp-t{position:absolute;inset:0;display:grid;place-items:center;padding-left:44px;font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none}
+#slp .slp-t span{background:linear-gradient(90deg,#1fcf78 0%,#b9f7d6 50%,#1fcf78 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slpShim 2.4s linear infinite}
+@keyframes slpShim{to{background-position:-200% 0}}
+#slp .slp-k{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#0e9f5c;color:#fff;display:grid;place-items:center;transform:translateX(var(--x,0px));box-shadow:0 4px 12px -4px rgba(0,0,0,.45);cursor:grab;touch-action:none}
+#slp .slp-k svg{width:20px;height:20px;stroke-width:2.4}
+#slp.ret .slp-k{transition:transform .45s cubic-bezier(.2,1.3,.3,1)}#slp.ret .slp-fill{transition:width .45s cubic-bezier(.2,1.3,.3,1)}
+#slp.dis{background:rgba(127,127,127,.16)}#slp.dis .slp-k{background:#6b6b70;cursor:not-allowed}#slp.dis .slp-t span{background:none;color:var(--mute);animation:none}
+#slp.busy .slp-k svg{opacity:0}#slp.busy .slp-k::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:slpSpin .7s linear infinite}
+@keyframes slpSpin{to{transform:rotate(360deg)}}
+</style>
+
+<style>#phone:not(.slidepay) #qf #slp{opacity:0!important;pointer-events:none!important;transform:scale(.96)!important}#phone.slidepay #qf #slp{opacity:1!important;pointer-events:auto!important;transform:none!important}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
