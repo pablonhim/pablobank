@@ -3055,7 +3055,7 @@ function flowOk(){
  const tg=cur.tg,r=pay({t:txTitle(tg),who:tg.n,ac:tg.ac,a:cur.a,c:cur.c,ic:tg.ic,kind:tg.kind});
  if(isErr(r)){toast(r);return}
  render();
- openSheet(`<div class="ok"><div class="ck">${I.check}</div><h3>Done!</h3><p>${fmt(cur.a,cur.c)} ${tg.kind==='Transfer'?'sent to':'paid to'} ${esc(tg.n)}</p>${shareRow(r)}<div class="two"><button class="btn ghost" data-tx="${r}">View receipt</button><button class="btn" data-close>Done</button></div></div>`);
+ openSheet(`<div class="ok"><div class="ck">${I.check}</div><h3>Done!</h3><p><b class="okline">${fmt(cur.a,cur.c)} ${tg.kind==='Transfer'?'sent to':'paid to'} ${esc(tg.n)}</b></p>${shareRow(r)}<div class="two"><button class="btn ghost" data-tx="${r}">View receipt</button><button class="btn" data-close>Done</button></div></div>`);
 }
 function receipt(id,fl){
  const t=S.tx.find(x=>x.id===id);if(!t)return;const inc=t.a>0;
@@ -3206,8 +3206,8 @@ function run(q){
  pend={q};let h='';
  if(r.type==='pick'){pend={...r,q};h=`<h4>${I.user}I found 2 contacts named Johnny. Who do you mean?</h4>${r.opts.map(x=>`<button class="pick" data-pick="${x.id}"><span class="ic">${I.user}</span><span style="flex:1"><b>${x.n}</b><small>${x.ac}</small></span></button>`).join('')}<div class="rcw" style="margin-top:8px"><button class="btn ghost" data-aihome>Cancel</button></div>`}
  else if(r.type==='food'){const m=M[5];h=`<h4>${I.cup}Food spending in ${m.e}</h4><div class="big" style="font-size:28px;margin:0">${fU(50.88)}</div><p class="sub" style="margin:2px 0 0">Most of your ${m.e} spending. Coffee and the market add up!</p>
-  <div class="rev" style="margin:12px 0"><div><span>Central Market</span><b>${fR(200000)}</b></div><div><span>Morning coffee</span><b>$1.50</b></div></div><button class="btn ghost" data-aihome>Ask something else</button>`}
- else h=`<h4>${I.spark}${esc(r.msg||'I can help with that kind of thing:')}</h4><p class="sub" style="margin:0 0 12px">${esc(r.sub||'Pay bills, send money, top up a phone, move to savings, or check your spending.')}</p><button class="btn ghost" data-aihome>See suggestions</button>`;
+  <div class="rev" style="margin:12px 0"><div><span>Central Market</span><b>${fR(200000)}</b></div><div><span>Morning coffee</span><b>$1.50</b></div></div><button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button>`}
+ else h=`<h4>${I.spark}${esc(r.msg||'I can help with that kind of thing:')}</h4><p class="sub" style="margin:0 0 12px">${esc(r.sub||'Pay bills, send money, top up a phone, move to savings, or check your spending.')}</p><button class="btn ghost aiask" data-aihome>${I.spark}See suggestions</button>`;
  say(h,true);
 }
 function approve(){
@@ -3217,7 +3217,7 @@ function approve(){
   const p=pend,r=pay({t:txTitle(p.tg),who:p.tg.n,ac:p.tg.ac,a:p.a,c:p.c,ic:p.tg.ic,kind:p.kind});
   busy(false);if(isErr(r)){toast(r);showConfirm();return}
   S.aiDone=[p.q,...S.aiDone.filter(x=>x!==p.q)];render();
-  say(`<div class="ok"><h3>Done!</h3><p>${fmt(p.a,p.c)} → ${esc(p.tg.n)}<br>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div><div class="rcw"><button class="btn ghost" data-rcai="${r}">${I.doc||''}Receipt</button>${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
+  say(`<div class="ok"><h3>Done!</h3><p><b class="okline">${fmt(p.a,p.c)} → ${esc(p.tg.n)}</b>New balance: ${S.hidden?'•••••':fR(S.riel)+' · '+fU(S.usd)}</p></div><div class="rcw"><button class="btn ghost" data-rcai="${r}">${I.doc||''}Receipt</button>${shareBtns(r)}<button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`);
   pend=null;
  },900);
 }
@@ -3406,7 +3406,7 @@ $('attIn').addEventListener('change',e=>{
  const img=f.type.startsWith('image/'),url=img?URL.createObjectURL(f):'',kb=f.size<1048576?Math.max(1,Math.round(f.size/1024))+' KB':(f.size/1048576).toFixed(1)+' MB';
  freezeCur('');pend={q:(img?'📷 ':'📎 ')+f.name};
  say(`<h4>Got it. What should I do with this?</h4><p class="sub" style="margin:0 0 10px">For example, pay a bill from a photo, or save it as a receipt.</p>
- <div class="sgw"><button class="sg" data-q="បង់ថ្លៃភ្លើង EDC យកពីកុងលុយខ្មែរ 640,000">${I.bolt}Pay this bill</button><button class="sg" data-soon="Save as receipt">${I.doc}Save as receipt</button></div><div class="rcw"><button class="btn ghost" data-aihome>${I.spark}Ask something else</button></div>`,true);
+ <div class="sgw"><button class="sg" data-q="បង់ថ្លៃភ្លើង EDC យកពីកុងលុយខ្មែរ 640,000">${I.bolt}Pay this bill</button><button class="sg" data-soon="Save as receipt">${I.doc}Save as receipt</button></div><div class="rcw"><button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`,true);
  if(img)requestAnimationFrame(()=>{const m=[...$('aib').querySelectorAll('.res.chat:not(.past) .me')].pop();if(m)m.insertAdjacentHTML('afterbegin',`<img decoding="async" class="meimg" src="${url}" alt="">`)});
 });
 $('qf').addEventListener('submit',e=>{e.preventDefault();if($('mention')&&$('mention').classList.contains('on'))return;run($('qi').value)});
@@ -3547,7 +3547,7 @@ function aiReceipt(id){
  freezeCur('');pend={q:'បង្កាន់ដៃ'};
  say(`<h4>Here's your receipt.</h4><div class="rc airc"><div class="ri">${I[t.ic]||I.card}</div><div class="ra ${inc?'pos':''}">${inc?'+':'−'}${fmt(Math.abs(t.a),t.c)}</div><p class="sub" style="margin:2px 0 0">${inc?'Money received':'Payment successful'} · ${esc(t.d)}, ${esc(t.time)}</p><span class="st">✓ Completed</span></div>
  <div class="rev"><div><span>${inc?'From':'To'}</span><b>${esc(t.who)}</b></div><div><span>${inc?'Their account':'Account / number'}</span><b>${esc(t.ac)}</b></div><div><span>${inc?'Into':'From'}</span><b>${esc(SRC(t.c))}</b></div><div><span>Type</span><b>${esc(t.kind)}</b></div><div><span>Fee</span><b>$0.00</b></div><div><span>Reference</span><b>${esc(t.ref)}</b></div></div>
- <div class="rcw"><button class="btn ghost" data-soon="Sharing">${I.share||''}Share</button><button class="btn ghost" data-aihome>${I.spark}Ask something else</button></div>`,true);
+ <div class="rcw"><button class="btn ghost" data-soon="Sharing">${I.share||''}Share</button><button class="btn ghost aiask" data-aihome>${I.spark}Ask something else</button></div>`,true);
 }
 
 /* home chart grows so Home ends just above the action pill */
@@ -3735,8 +3735,8 @@ function ssDemo(){closeSheet();setTimeout(()=>{toast('📸 បានថតអេ
 addEventListener('load',()=>setTimeout(()=>{if(!document.documentElement.classList.contains('shot')&&!sheet.classList.contains('on')&&!$('phone').classList.contains('aion'))ssPill(true)},4500));
 /* slip-to-chat share */
 const SHAPP={tg:['Telegram','#2aabee',sv('<path d="M21 4 3 11l6 2.5L19 7l-8 8 6 5z"/>')],ms:['Messenger','#8b5cf6',sv('<path d="M12 3C7 3 3 6.6 3 11.2c0 2.5 1.2 4.7 3 6.2V21l3.2-1.8c.9.3 1.8.4 2.8.4 5 0 9-3.6 9-8.2S17 3 12 3z"/><path d="m7.5 13 3-3 2.5 2 3.5-3"/>')]};
-SHAPP.more=['កម្មវិធីផ្សេង','#1fcf78',I.dots];
-const shareBtns=id=>`<button class="btn ghost shc" data-slip="${id}" data-app="tg"><i style="background:${SHAPP.tg[1]}">${SHAPP.tg[2]}</i>Telegram</button><button class="btn ghost shc dots" data-slip="${id}" data-app="more" aria-label="ផ្ញើទៅកម្មវិធីផ្សេង" title="ផ្ញើទៅកម្មវិធីផ្សេង">${I.dots}</button>`;
+SHAPP.more=['កម្មវិធីផ្សេង','#1fcf78',sv('<path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>')];
+const shareBtns=id=>`<button class="btn ghost shc" data-slip="${id}" data-app="tg"><i style="background:${SHAPP.tg[1]}">${SHAPP.tg[2]}</i>Telegram</button><button class="btn ghost shc dots" data-slip="${id}" data-app="more" aria-label="ចែករំលែក" title="ចែករំលែក">${SHAPP.more[2]}</button>`;
 const shareRow=id=>`<div class="rcw shrow">${shareBtns(id)}</div>`;
 function slip(id,app,dk){
  const t=S.tx.find(x=>x.id===id);if(!t)return;const A=SHAPP[app],first=!slip.s||slip.s.id!==id||slip.s.app!==app;dk=dk==null?document.body.classList.contains('dark'):dk;slip.s={id,app,dk};
@@ -4282,6 +4282,8 @@ html.shot #ssPill{bottom:102px}
 .ok .shrow .btn i{position:static!important}.ok .shrow .btn.dots{width:40px!important}
 #ai .rcw .btn.aiask,body.dark #ai .rcw .btn.aiask{background:rgba(31,207,120,.18)!important;color:#1fcf78!important}
 </style>
+
+<style>.ok .okline{display:block;font:inherit;font-weight:700;color:var(--ink);margin:2px 0 4px}.res.chat .ok .okline{font-size:var(--oks,15px)}.rcw .shc.dots svg{width:17px!important;height:17px!important}</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
