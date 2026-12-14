@@ -4604,6 +4604,27 @@ html.shot #ssPill{bottom:114px}
 #view .sec h2.kh{line-height:1.6}
 </style>
 
+<style>
+/* ---- Home colour & hierarchy refinement ---- */
+/* one accent: neutral avatars everywhere, emerald only for actions/highlights */
+#view .bmt{--fc:#8b8e96!important}
+#view .bmt .fvti{background:rgba(127,127,127,.16)!important;color:var(--ink)!important}
+#view .bmt .fvti svg{color:var(--ink)!important}
+/* crisp action pill */
+body.dark #actPill.gpill{background:rgba(40,41,46,.78)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.12),0 10px 24px -10px rgba(0,0,0,.6)!important}
+body:not(.dark) #actPill.gpill{background:rgba(255,255,255,.82)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 1px 0 #fff,0 10px 24px -12px rgba(17,17,26,.18)!important}
+#actPill .gdiv{opacity:.5}
+/* sleek low-balance alert */
+#view .alert{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important;color:var(--ink)!important;box-shadow:none!important}
+body:not(.dark) #view .alert{background:rgba(0,0,0,.025)!important;border-color:rgba(0,0,0,.08)!important}
+#view .alert>i{background:transparent!important;color:var(--ink)!important;opacity:.75;box-shadow:inset 0 0 0 1.5px currentColor!important;font-style:normal;font-weight:700}
+#view .alert p{color:var(--ink)!important;opacity:.85}
+#view .alert .rchev{color:var(--mute)!important}
+/* calmer balance-card pattern */
+#view .hero .rcv{opacity:.32!important}
+#view .hero::before{opacity:.05!important}
+</style>
+
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
 (()=>{const q=new URLSearchParams(location.search),shot=q.get('shot');if(!shot)return;
