@@ -3800,7 +3800,7 @@ function ssBack(){const p=$('ssPill');if(!p||!p.classList.contains('on')||p.data
 setTimeout(()=>{const f=()=>{if(!SSW)return;if(ssBlocked())ssBack();else setTimeout(()=>{if(SSW&&!ssBlocked())ssPillRaw(true)},320)};const o=new MutationObserver(f);o.observe(sheet,{attributes:true,attributeFilter:['class']});o.observe($('phone'),{attributes:true,attributeFilter:['class']})},0);
 document.addEventListener('click',e=>{const a=e.target.closest('#actPill [data-act]');if(!a||a.dataset.ssgo)return;const p=$('ssPill');if(!p||!p.classList.contains('on')||p.dataset.back)return;e.stopImmediatePropagation();e.preventDefault();p.dataset.back=1;p.getAnimations().forEach(x=>x.cancel());
  p.style.transformOrigin='50% 50%';p.animate([{transform:'none',filter:'blur(0px)',opacity:1},{transform:'translateY(18px) scale(.85)',filter:'blur(10px)',opacity:0}],{duration:230,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).finished.then(()=>{p.style.transition='none';p.classList.remove('on','ssin','s1','s2','s3');p.getAnimations().forEach(x=>x.cancel());void p.offsetWidth;p.style.transition='';p.style.transformOrigin='';delete p.dataset.back;a.dataset.ssgo=1;a.click();delete a.dataset.ssgo}).catch(()=>{delete p.dataset.back})},true);
-function ssPillRaw(on){let p=$('ssPill');if(!p){p=document.createElement('div');p.id='ssPill';p.innerHTML=`<span class="sst"><span class="sst-img">${miniQR('brown',40)}</span></span><b class="ssx">ទូទាត់ QR ទើបរក្សាទុក?</b><button id="ssPay" aria-label="បង់ប្រាក់">${I.swap}</button><button id="ssX" aria-label="Dismiss">${I.x}</button>`;sheet.after(p)}if(!on){p.getAnimations().forEach(a=>a.cancel());p.classList.remove('on','ssin','s1','s2','s3');return}if(p.classList.contains('on'))return;
+function ssPillRaw(on){let p=$('ssPill');if(!p){p=document.createElement('div');p.id='ssPill';p.innerHTML=`<span class="sst"><span class="sst-img">${miniQR('brown',40)}</span></span><b class="ssx">ទូទាត់ QR ទើបរក្សាទុក?</b><button id="ssPay" aria-label="បង់ប្រាក់">${I.qr}</button><button id="ssX" aria-label="Dismiss">${I.x}</button>`;sheet.after(p)}if(!on){p.getAnimations().forEach(a=>a.cancel());p.classList.remove('on','ssin','s1','s2','s3');return}if(p.classList.contains('on'))return;
  p.classList.add('ssin','on');const a=p.getBoundingClientRect(),b=$('actPill').getBoundingClientRect(),dy=(b.top+b.height/2)-(a.top+a.height/2),c='inset(0 calc(50% - 24px) round 999px)';
  p.animate([{transform:`translateY(${dy}px) scale(.7)`,clipPath:c,opacity:0},{transform:`translateY(${dy*.6}px) scale(.85)`,clipPath:c,opacity:1,offset:.2},{transform:'none',clipPath:c,offset:.5},{transform:'none',clipPath:'inset(0 0 round 999px)'}],{duration:600,easing:'cubic-bezier(.3,.9,.2,1)'}).finished.then(()=>p.classList.remove('ssin')).catch(()=>{});
  [['s1',500],['s2',590],['s3',680]].forEach(([k,t])=>setTimeout(()=>p.classList.contains('on')&&p.classList.add(k),t))}
@@ -4582,6 +4582,27 @@ body:not(.dark) #slp.busy .slp-k::after{border-color:rgba(0,0,0,.15)!important;b
 <style>#phone.slpplain #fab{transition:opacity .25s ease!important;scale:1!important}#phone.slpplain #qf>*:not(#slp){transition:opacity .25s ease!important;animation:none!important}#phone.slpplain #qf #slp{transition:none!important}</style>
 
 <style>body.dark{--card:#25262a!important;--line:#33343a!important}</style>
+
+<style>
+/* QR pill: clear gap above the action pill, neat rounded thumbnail */
+#ssPill{bottom:100px}
+@media (max-width:500px),(pointer:coarse) and (max-width:1100px){#ssPill{bottom:calc(max(10px,calc(env(safe-area-inset-bottom) - 6px)) + 86px)}}
+html.shot #ssPill{bottom:114px}
+#ssPill#ssPill{padding-left:64px}
+#ssPill#ssPill .sst{left:10px;width:44px;height:44px;margin-top:-22px;padding:4px;border-radius:11px}
+#ssPill#ssPill .sst-img{height:36px;border-radius:7px}
+#ssPill#ssPill .sst-img svg{width:36px;height:36px}
+#ssPill#ssPill:not(.s1) .sst{transform:rotate(-3deg) scale(.15)!important}
+#ssPill#ssPill.s1 .sst{transform:rotate(-3deg) scale(1)!important}
+#ssPay svg{width:18px!important;height:18px!important}
+/* top-right pill: more room between the two icons */
+#topPill{padding:0 7px!important}#topPill .gdiv{margin:0 5px!important}
+/* Khmer never clips */
+#view .chips .chip{line-height:1.65!important;padding-top:8px!important;padding-bottom:8px!important;padding-left:15px!important;padding-right:15px!important}
+#view .tile .tl{line-height:1.6!important;padding:2px 1px!important;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip!important;word-break:keep-all}
+#view .pmcar :is(h3,h4,b,p,small,strong){line-height:1.55!important}
+#view .sec h2.kh{line-height:1.6}
+</style>
 
 <script>
 /* showcase demo: index.html?shot=home|qr|ai|profile|card|report — scripted, looping, with a visible fingertip */
