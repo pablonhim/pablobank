@@ -3835,21 +3835,17 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let x;
 });
 $('wave').innerHTML=Array.from({length:16},(_,i)=>`<i style="animation-delay:${(-(i*.37)%1).toFixed(2)}s;animation-duration:${(.55+(i*7%5)/10).toFixed(2)}s"></i>`).join('');
 
-/* ---------- Screenshot-to-Pay v3: header icon + small popup (replaces the bottom banner) ---------- */
-function ssPillRaw(){}
-function ssPill(on){SSW=on;const ph=$('phone');if(!ph)return;const was=ph.classList.contains('ssdet');ph.classList.toggle('ssdet',on);if(on&&!was){const h=$('ssHdr');h&&h.animate([{scale:.3,opacity:0},{scale:1.15,opacity:1,offset:.6},{scale:1}],{duration:420,easing:'cubic-bezier(.2,1.2,.3,1)'})}if(!on)ssPopClose()}
-function ssPopClose(){const p=$('ssPop');if(p)p.classList.remove('on')}
-function ssPopOpen(){const p=$('ssPop'),h=$('ssHdr'),ph=$('phone');if(!p||!h)return;const P=ph.getBoundingClientRect(),k=P.width/ph.offsetWidth||1,r=h.getBoundingClientRect(),tp=$('topPill').getBoundingClientRect();p.style.top=((tp.bottom-P.top)/k+10)+'px';p.classList.add('on');const pr=p.getBoundingClientRect();p.style.setProperty('--nx',((r.left+r.width/2-pr.left)/k)+'px')}
-setTimeout(()=>{
- const q=$('myQrBtn');if(!q||$('ssHdr'))return;
- q.insertAdjacentHTML('afterend',`<button class="ib" id="ssHdr" aria-label="QR ទើបរក្សាទុក">${sv('<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z"/>')}<i class="ssdot"></i></button>`);
- $('phone').insertAdjacentHTML('beforeend',`<div id="ssPop" role="dialog" aria-label="QR ទើបរក្សាទុក"><i class="ssp-n"></i><div class="ssp-h"><b>QR ទើបរក្សាទុក</b><button id="sspX" aria-label="បិទ">${I.x}</button></div><div class="ssp-q">${miniQR('brown',128)}</div><div class="ssp-m"><b>${SSM.n}</b><small>KHQR · $3.75 · ពីរូបថតអេក្រង់</small></div><div class="ssp-b"><button id="sspNo" class="btn ghost">លុបចោល</button><button id="sspPay" class="btn">${I.qr}បង់ប្រាក់</button></div></div>`);
- $('ssHdr').addEventListener('click',e=>{e.stopPropagation();$('ssPop').classList.contains('on')?ssPopClose():ssPopOpen()});
- $('sspX').addEventListener('click',e=>{e.stopPropagation();ssPopClose()});
- $('sspNo').addEventListener('click',e=>{e.stopPropagation();ssPill(false)});
- $('sspPay').addEventListener('click',e=>{e.stopPropagation();ssPopClose();setTimeout(ssGo,120)});
- document.addEventListener('click',e=>{const p=$('ssPop');if(p&&p.classList.contains('on')&&!e.target.closest('#ssPop,#ssHdr'))ssPopClose()},true);
- if(SSW)$('phone').classList.add('ssdet');
+/* ---------- Screenshot-to-Pay v4: speech-bubble callout pointing at the Scan button ---------- */
+function ssBack(){const b=$('ssBub');if(b)b.classList.remove('on')}
+function ssPillRaw(on){const b=$('ssBub');if(!b)return;if(!on){b.classList.remove('on');return}if(!SSW||ssBlocked())return;
+ const ph=$('phone'),P=ph.getBoundingClientRect(),k=P.width/ph.offsetWidth||1,A=$('actPill').getBoundingClientRect(),q=($('actPill').querySelector('[data-act="qr"]')||$('actPill')).getBoundingClientRect(),cx=(q.left+q.width/2-P.left)/k;
+ b.style.bottom=((P.bottom-A.top)/k+16)+'px';const w=b.offsetWidth,W=ph.offsetWidth,l=Math.max(12,Math.min(W-12-w,cx-w/2));b.style.left=l+'px';b.style.setProperty('--nx',(cx-l)+'px');
+ requestAnimationFrame(()=>b.classList.add('on'))}
+setTimeout(()=>{if($('ssBub'))return;
+ $('phone').insertAdjacentHTML('beforeend',`<div id="ssBub" role="button" tabindex="0" aria-label="រកឃើញ QR ថ្មី — បង់ឥឡូវ?"><span class="sb-q">${miniQR('brown',28)}</span><span class="sb-t kh">រកឃើញ QR ថ្មី — បង់ឥឡូវ?</span><button id="sbX" aria-label="បិទ">${I.x}</button><i class="sb-n"></i></div>`);
+ const b=$('ssBub');
+ b.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('#sbX')){ssPill(false);return}ssGo()});
+ if(SSW)ssPillRaw(true);
 },0);
 /* ---------- bottom pill morphs ---------- */
 const PILL={busy:false};
@@ -4665,21 +4661,19 @@ body:not(.dark) #actPill .ab,body:not(.dark) #actPill button{color:#0b9a57!impor
 
 <style>
 #ssPill{display:none!important}
-#ssHdr{display:none;position:relative}
-#phone.ssdet #ssHdr{display:grid}
-#phone.subpg #ssHdr{display:none!important}
-#ssHdr .ssdot{position:absolute;top:8px;right:7px;width:8px;height:8px;border-radius:50%;background:#1fcf78;box-shadow:0 0 0 2px var(--card)}
-#phone.ssdet #topPill .gdiv{margin:0 4px!important}
-#ssPop{position:absolute;right:12px;width:244px;z-index:95;padding:12px;border-radius:22px;background:rgba(40,41,46,.94);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 18px 40px -14px rgba(0,0,0,.6);color:var(--ink);opacity:0;transform:translateY(-6px) scale(.96);transform-origin:var(--nx,80%) 0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.2,1.25,.3,1)}
-body:not(.dark) #ssPop{background:rgba(255,255,255,.97);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 18px 40px -16px rgba(17,17,26,.28)}
-#ssPop.on{opacity:1;transform:none;pointer-events:auto}
-.ssp-n{position:absolute;top:-6px;left:calc(var(--nx,80%) - 7px);width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:3px 0 0 0;box-shadow:inset 1px 1px 0 rgba(255,255,255,.14)}
-body:not(.dark) .ssp-n{box-shadow:inset 1px 1px 0 rgba(0,0,0,.08)}
-.ssp-h{display:flex;align-items:center;justify-content:space-between;margin:-2px -2px 8px 4px}.ssp-h b{font-size:14px}
-#sspX{width:40px;height:40px;margin:-6px -6px -6px 0;border:0;border-radius:50%;background:rgba(127,127,127,.16);color:var(--ink);display:grid;place-items:center;cursor:pointer}#sspX svg{width:16px;height:16px}
-.ssp-q{display:grid;place-items:center;padding:10px;margin:0 auto;width:148px;height:148px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.ssp-m{text-align:center;margin:10px 0 12px;display:flex;flex-direction:column;gap:2px}.ssp-m b{font-size:13.5px}.ssp-m small{font-size:12px;color:var(--mute)}
-.ssp-b{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}.ssp-b .btn{height:42px;min-height:0;margin:0;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%}.ssp-b .btn svg{width:16px;height:16px}
+#ssBub{position:absolute;z-index:37;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);width:max-content;padding:9px 9px 9px 9px;border-radius:20px;cursor:pointer;
+ background:rgba(40,41,46,.92);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 14px 30px -14px rgba(0,0,0,.65);color:var(--ink);
+ opacity:0;transform:translateY(8px) scale(.95);transform-origin:var(--nx,50%) 100%;pointer-events:none;transition:opacity .25s,transform .4s cubic-bezier(.2,1.3,.3,1)}
+body:not(.dark) #ssBub{background:rgba(255,255,255,.97);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 14px 30px -16px rgba(17,17,26,.28)}
+#ssBub.on{opacity:1;transform:none;pointer-events:auto}
+#ssBub .sb-q{width:36px;height:36px;flex:none;border-radius:9px;background:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+#ssBub .sb-q svg{width:28px;height:28px}
+#ssBub .sb-t{font-size:13px;font-weight:600;line-height:1.65;padding:4px 0;white-space:nowrap}
+#sbX{width:34px;height:34px;flex:none;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(127,127,127,.18);color:var(--ink);cursor:pointer;margin-left:2px}
+#sbX svg{width:15px;height:15px}
+#ssBub .sb-n{position:absolute;bottom:-6px;left:calc(var(--nx,50%) - 7px);width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:0 0 3px 0;box-shadow:inset -1px -1px 0 rgba(255,255,255,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+body:not(.dark) #ssBub .sb-n{box-shadow:inset -1px -1px 0 rgba(0,0,0,.08)}
 </style>
 
 <script>
